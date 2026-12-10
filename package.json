@@ -1,0 +1,27 @@
+{
+  "name": "computer-lab-reservation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "prestart": "npm install",
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KhurtSC/computer-lab-reservation.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/KhurtSC/computer-lab-reservation/issues"
+  },
+  "homepage": "https://github.com/KhurtSC/computer-lab-reservation#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
