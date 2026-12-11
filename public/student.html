@@ -15,6 +15,8 @@
     <nav aria-label="Main">
       <div class="wrap">
         <a href="index.html">Home</a>
+        <a href="reservations.html">My reservations</a>
+        <a href="staff-reservations.html">All reservations</a>
         <a href="student.html" aria-current="page">Report an issue</a>
         <a href="staff.html">Lab issues</a>
       </div>
@@ -24,12 +26,16 @@
   <main class="wrap">
     <div class="page-title">
       <h1>Report an issue</h1>
-      <p>Give the computer number and describe the problem.</p>
+      <p>Choose the computer and describe the problem.</p>
     </div>
 
     <form id="report" class="panel">
       <div class="fields">
-        <label>Computer number <input name="computerId" type="number" min="1" required></label>
+        <label>Computer
+          <select name="computerId" required>
+            <option value="">Choose one</option>
+          </select>
+        </label>
         <label>Category
           <select name="category" required>
             <option value="">Choose one</option>

@@ -5,6 +5,7 @@ const COLUMNS = `
   id,
   student_id AS "studentId",
   computer_id AS "computerId",
+  (SELECT name FROM computers WHERE computers.id = computer_id) AS "computerName",
   category,
   description,
   status,

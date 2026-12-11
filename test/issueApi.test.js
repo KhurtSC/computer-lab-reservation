@@ -30,7 +30,9 @@ async function call(path, { method = 'GET', body, role = 'student', userId = 1 }
 test('a student creates an issue', async () => {
   const res = await call('', { method: 'POST', body: report });
   assert.equal(res.status, 201);
-  assert.equal((await res.json()).status, 'Open');
+  const issue = await res.json();
+  assert.equal(issue.status, 'Open');
+  assert.equal(issue.computerName, 'Lab 1 - PC 03');
 });
 
 test('bad input returns 400', async () => {
