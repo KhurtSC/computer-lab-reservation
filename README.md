@@ -288,3 +288,8 @@ Claude helped plan and write the database, sample data, login, logging, tests an
 ## AI usage (Part B)
 
 Claude helped plan and write the reservation and holiday features, their pages, tests and documentation.
+
+## Contributors
+| Name | GitHub username | Role |
+|---|---|---|
+| King Charles Arwin C. Volante | [codew-kicha](https://github.com/codew-kicha) | Member 2: Reservations and holiday API |
