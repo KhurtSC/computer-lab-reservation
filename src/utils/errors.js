@@ -5,3 +5,11 @@ export class ValidationError extends Error {
     this.status = 400;
   }
 }
+
+
+export class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
