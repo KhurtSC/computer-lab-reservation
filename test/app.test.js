@@ -30,3 +30,9 @@ test('serves the compare page', async () => {
   const res = await fetch(`${url}/compare`);
   assert.equal(res.status, 200);
 });
+
+
+test('serves the architecture page', async () => {
+  const res = await fetch(`${url}/architecture`);
+  assert.equal(res.status, 200);
+});
