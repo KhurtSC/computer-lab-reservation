@@ -71,8 +71,3 @@ Sample responses are shortened.
 | Documentation | A few comments | Comments and README |
 
 Screenshots: /compare
-
-## AI usage disclosure
-Claude helped plan and write the issue feature, tests, compare and architecture
-pages. Another AI tool (name: ____) redesigned our pages. An AI tool (name: ____)
-made the unreviewed slop version.
