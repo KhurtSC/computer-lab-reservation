@@ -5,7 +5,7 @@ Items 2 to 4 are needed before reservations work on the live site.
 
 | # | Who | What | Blocking Part B? | Status |
 |---|---|---|---|---|
-| 1 | Member 2, agreed with Member 3 | Mount my routes in `src/app.js` | No | Done in `feature/mount-reservations` |
+| 1 | Member 2, agreed with Member 3 | Mount my routes in `src/app.js` | No | Done, merged on December 11 |
 | 2 | Member 1 | Real login that sets `req.user` | No | Waiting |
 | 3 | Member 1 | Database pool, my SQL, 20 seeded reservations | No | Waiting |
 | 4 | Member 1 | `users` and `computers` tables | No | Waiting |
