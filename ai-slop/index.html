@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Report a Computer Lab Issue</title>
+<meta name="claude:search" content="A help desk form where students report broken computers, printers, network or software problems in a computer lab. Students see the status of their own reports, and staff with edit access see every report and mark progress. Also a lab fault or IT ticket form.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f3f5f4;--card:#fff;--ink:#16231f;--mute:#56665f;--line:#cfd8d4;--accent:#0b6e55;--on:#fff;--warn:#fff1d6}
+@media (prefers-color-scheme:dark){:root{--bg:#101614;--card:#19211e;--ink:#e7efeb;--mute:#9db0a8;--line:#34423d;--accent:#5fcfae;--on:#06231a;--warn:#3a2e12}}
+:root[data-theme="light"]{--bg:#f3f5f4;--card:#fff;--ink:#16231f;--mute:#56665f;--line:#cfd8d4;--accent:#0b6e55;--on:#fff;--warn:#fff1d6}
+:root[data-theme="dark"]{--bg:#101614;--card:#19211e;--ink:#e7efeb;--mute:#9db0a8;--line:#34423d;--accent:#5fcfae;--on:#06231a;--warn:#3a2e12}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:1.7rem;margin:0 0 4px}h2{font-size:1.15rem;margin:32px 0 10px}p{margin:0 0 12px}.mute{color:var(--mute)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Report a computer lab issue</h1>
+<p class="mute">Tell lab staff what's broken. It takes about a minute.</p>
+
+<style>
+.warn{background:var(--warn);border-radius:8px;padding:10px 14px}
+form,.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+label{display:block;font-weight:600;margin-bottom:14px}
+input,select,textarea{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:9px;font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row label{flex:1;min-width:180px}
+button{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:6px;background:var(--accent);color:var(--on);cursor:pointer}
+button:disabled{opacity:.5}
+</style>
+<p class="warn"><strong>Smoke, burning smell, sparks or exposed wires?</strong> Don't touch it. Move away and tell a staff member right now.</p>
+<form id="f">
+  <div class="row">
+    <label>Lab or room<input name="lab" required maxlength="60"></label>
+    <label>Computer or printer number<input name="pc" required maxlength="40" placeholder="Check the sticker"></label>
+  </div>
+  <div class="row">
+    <label>Type of problem<select name="type" required><option value="">Choose one</option><option>Won't turn on or frozen</option><option>Screen, keyboard or mouse</option><option>Internet or network</option><option>Login or account</option><option>Software</option><option>Printer</option><option>Damage or other</option></select></label>
+    <label>How bad is it?<select name="level"><option>I can't use it</option><option>Usable, but something is wrong</option><option>Minor</option></select></label>
+  </div>
+  <label>What happened?<textarea name="what" rows="4" required maxlength="1000" placeholder="What you were doing, and any error message. Don't include passwords."></textarea></label>
+  <label>Your name (optional)<input name="who" maxlength="80"></label>
+  <button id="send">Send report</button>
+  <p id="msg" role="status" style="margin:12px 0 0"></p>
+  <div id="fallback" hidden>
+    <label>Copy this and give it to lab staff<textarea id="copytext" rows="7" readonly></textarea></label>
+    <button type="button" id="copy">Copy</button>
+  </div>
+</form>
+
+<style>
+.item{margin-bottom:10px;overflow-wrap:anywhere}.item p{margin:4px 0 0;white-space:pre-wrap}
+.item small{color:var(--mute)}.item select{width:auto}
+</style>
+<section id="mine" hidden><h2>Your reports</h2><div id="minelist"></div></section>
+<section id="staff" hidden><h2>All reports (staff)</h2><p class="mute">Only you and other editors see this section. Newest first.</p><div id="alllist"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),STATES=["New","In progress","Fixed"];
+let db=null,uid=null,staff=false,mine=null,all=[],status={};
+const itemsOf=s=>s.exists&&Array.isArray(s.data().items)?s.data().items.filter(r=>r&&/^[a-z0-9]{6,30}$/.test(r.id)):[];
+const text=r=>`Lab: ${r.lab}\nMachine: ${r.pc}\nProblem: ${r.type}\nHow bad: ${r.level}\nDetails: ${r.what}\nName: ${r.who||"not given"}`;
+function card(r,edit){
+  const d=document.createElement("div");d.className="item";
+  const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;d.append(e);return e};
+  add("strong",`${r.lab} · ${r.pc} · ${r.type}`);
+  add("p",r.what);
+  add("p","").append(Object.assign(document.createElement("small"),{textContent:`${new Date(r.at).toLocaleString()} · ${r.level}${edit&&r.who?" · "+r.who:""}`}));
+  const now=STATES.includes(status[r.id])?status[r.id]:"New";
+  if(!edit){add("p","Status: "+now);return d}
+  const s=add("select","");s.setAttribute("aria-label","Status");
+  STATES.forEach(v=>s.add(new Option(v,v,false,v===now)));
+  s.onchange=()=>db.doc("status/"+r.id).set({s:s.value}).catch(()=>{s.value=now;alertLine("Couldn't update the status. Try again.")});
+  return d;
+}
+const alertLine=t=>$("msg").textContent=t;
+function draw(){
+  const sort=a=>[...a].sort((x,y)=>y.at-x.at);
+  $("mine").hidden=!(mine&&mine.length);
+  $("minelist").replaceChildren(...sort(mine||[]).map(r=>card(r,false)));
+  if(staff){$("staff").hidden=false;$("alllist").replaceChildren(...(all.length?sort(all).map(r=>card(r,true)):[document.createTextNode("No reports yet.")]))}
+}
+const ready=(async()=>{
+  try{
+    const user=await window.claude?.use("user");
+    db=await window.claude?.use("db");
+    uid=await user?.id();
+    if(!db||!uid)return;
+    staff=await user.canEdit();
+    db.doc("reports/"+uid).onSnapshot(s=>{mine=itemsOf(s);draw()},()=>{});
+    db.collection("status").onSnapshot(q=>{status={};q.docs.forEach(x=>status[x.id]=x.data().s);draw()},()=>{});
+    if(staff)db.collection("reports").onSnapshot(q=>{all=q.docs.flatMap(itemsOf);draw()},()=>alertLine("Couldn't load all reports."));
+  }catch(e){db=null}
+})();
+$("f").onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target,r=Object.fromEntries(new FormData(f));
+  r.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);r.at=Date.now();
+  $("send").disabled=true;$("fallback").hidden=true;alertLine("Sending…");
+  try{
+    await Promise.race([(async()=>{
+      await ready;
+      if(!db||!uid)throw 0;
+      const ref=db.doc("reports/"+uid),snap=await ref.get();
+      await ref.set({items:[...itemsOf(snap),r].slice(-50)});
+    })(),new Promise((_,no)=>setTimeout(no,15000))]);
+    f.reset();alertLine("Report sent. You can check its status below.");
+  }catch(err){
+    alertLine("We couldn't confirm your report was sent.");
+    $("copytext").value=text(r);$("fallback").hidden=false;
+  }
+  $("send").disabled=false;
+};
+$("copy").onclick=()=>navigator.clipboard.writeText($("copytext").value).then(()=>alertLine("Copied."),()=>{$("copytext").select();alertLine("Select the text and copy it.")});
+</script>
+</body>
+</html>
