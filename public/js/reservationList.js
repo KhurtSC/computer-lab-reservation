@@ -46,12 +46,12 @@ export function toItem(reservation) {
   return item;
 }
 
-export function addDeleteButton(item, reservation, role, afterDelete) {
+export function addDeleteButton(item, reservation, afterDelete) {
   addButton(item, 'Delete', async (button) => {
     if (!confirm('Delete this reservation?')) return;
     button.disabled = true;
     try {
-      await api(`/api/reservations/${reservation.id}`, role, { method: 'DELETE' });
+      await api(`/api/reservations/${reservation.id}`, { method: 'DELETE' });
       await afterDelete();
     } catch (error) {
       state.textContent = error.message;
@@ -61,10 +61,10 @@ export function addDeleteButton(item, reservation, role, afterDelete) {
 }
 
 // makeItem is a callback: each page decides what one list item looks like.
-export async function loadReservations(role, makeItem, emptyText) {
+export async function loadReservations(makeItem, emptyText) {
   state.textContent = 'Loading…';
   try {
-    const reservations = await api('/api/reservations', role);
+    const reservations = await api('/api/reservations');
     list.replaceChildren(...reservations.map(makeItem));
     state.textContent = reservations.length ? '' : emptyText;
   } catch (error) {

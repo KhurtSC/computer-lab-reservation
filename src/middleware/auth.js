@@ -1,10 +1,16 @@
+import { findSessionUser } from '../services/sessions.js';
 import { HttpError } from '../utils/errors.js';
 
-// Temporary login for development only. Part A will replace it.
-export function fakeUser(req, res, next) {
-  if (process.env.FAKE_LOGIN === 'true' && req.get('x-user-id')) {
-    req.user = { id: Number(req.get('x-user-id')), role: req.get('x-role') };
-  }
+export const COOKIE_NAME = 'session';
+
+export function readToken(req) {
+  return req.get('cookie')?.match(/(?:^|;\s*)session=([0-9a-f]{64})(?:;|$)/)?.[1];
+}
+
+// Sets req.user when the cookie belongs to a session that has not expired.
+export async function loadUser(req, res, next) {
+  const token = readToken(req);
+  if (token) req.user = await findSessionUser(token);
   next();
 }
 

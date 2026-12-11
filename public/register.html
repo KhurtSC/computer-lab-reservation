@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap brand">
+      <span class="crest" aria-hidden="true">CL</span>
+      <p><strong>Computer Laboratory</strong><span>Report and Respond</span></p>
+    </div>
+    <nav aria-label="Main">
+      <div class="wrap">
+        <a href="index.html">Home</a>
+        <a href="student.html">Report an issue</a>
+        <a href="staff.html">Lab issues</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="page-title">
+      <h1>Register</h1>
+      <p>Create a student account.</p>
+    </div>
+
+    <form id="auth" class="panel" method="post" data-url="/api/auth/register">
+      <label>Full name <input name="fullName" autocomplete="name" maxlength="100" required></label>
+      <label>Username <input name="username" autocomplete="username" autocapitalize="none" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" title="Letters, numbers and underscores only" required></label>
+      <label>Password (at least 8 characters) <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label>
+      <button>Register</button>
+      <p id="message" role="status"></p>
+    </form>
+    <p class="switch">Already have an account? <a id="other" href="login.html">Log in</a></p>
+  </main>
+
+  <footer style="text-align:center">Computer Laboratory &middot; Usage Portal</footer>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

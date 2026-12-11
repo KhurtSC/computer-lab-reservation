@@ -1,8 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { app } from '../src/app.js';
-
-process.env.FAKE_LOGIN = 'true';
+import { loginAs } from './helpers/login.js';
 
 const report = { computerId: 3, category: 'hardware', description: 'No power' };
 let server;
@@ -17,13 +16,12 @@ before((t, done) => {
 
 after(() => server.close());
 
-function call(path, { method = 'GET', body, role = 'student', userId = 1 } = {}) {
+async function call(path, { method = 'GET', body, role = 'student', userId = 1 } = {}) {
   return fetch(url + path, {
     method,
     headers: {
       'Content-Type': 'application/json',
-      'x-user-id': String(userId),
-      'x-role': role,
+      cookie: await loginAs(userId, role),
     },
     body: body && JSON.stringify(body),
   });
@@ -40,9 +38,16 @@ test('bad input returns 400', async () => {
   assert.equal(res.status, 400);
 });
 
+test('an issue on a computer that does not exist returns 400', async () => {
+  const res = await call('', { method: 'POST', body: { ...report, computerId: 41 } });
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: 'That computer does not exist' });
+});
+
 test('a missing issue returns 404', async () => {
-  const res = await call('/999');
-  assert.equal(res.status, 404);
+  for (const id of ['999', 'abc', '99999999999']) {
+    assert.equal((await call(`/${id}`)).status, 404);
+  }
 });
 
 test('no login returns 401', async () => {
@@ -56,7 +61,7 @@ test('another student cannot view the issue', async () => {
 });
 
 test('staff update, count and delete', async () => {
-  const staff = { role: 'staff' };
+  const staff = { role: 'staff', userId: 100 };
   const updated = await call('/1', {
     ...staff,
     method: 'PUT',

@@ -1,14 +1,7 @@
-import * as memoryStore from '../db/reservationStore.js';
+import * as store from '../db/reservationStore.js';
 import { getHolidays } from '../services/holidayService.js';
 import { checkHoliday, validateReservation } from '../services/reservationRules.js';
 import { HttpError } from '../utils/errors.js';
-
-let store = memoryStore;
-
-// src/server.js calls this to switch from memory to PostgreSQL.
-export function setReservationStore(newStore) {
-  store = newStore;
-}
 
 async function findOr404(id) {
   // Ids are whole numbers, so anything else cannot exist.

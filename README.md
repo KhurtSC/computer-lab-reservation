@@ -14,7 +14,7 @@ flowchart LR
             F -->|JSON requests| B
         end
 
-        D[("Neon PostgreSQL")]
+        D[("SQLite file")]
         H["Nager.Date API"]
 
         U -->|web browser| F
@@ -79,3 +79,142 @@ Sample responses are shortened.
 | Tests on AI slop | Tests on ours |
 |---|---|
 | ![Slop test results](public/images/compare/tests-slop.png) | ![Our test results](public/images/compare/tests-ours.png) |
+
+## Tech stack
+| Part | Technology |
+|---|---|
+| Frontend | HTML, CSS and JavaScript, without a framework |
+| Backend | Node.js 22.13 to 24, Express 5, helmet |
+| Database | SQLite, included in Node.js (`node:sqlite`) |
+| Hosting | Render |
+| Tests | `node:test`, included in Node.js |
+
+## Install and run
+You need Node.js 22.13 to 24. There is no database to install and no account to create.
+
+1. Clone the repository and open its folder.
+2. Run `npm start`. It installs the packages, creates the database and adds the sample data.
+3. Open http://localhost:3000.
+
+To start again with only the sample data, stop the app, delete the `data` folder and run `npm start`.
+
+| Command | What it does |
+|---|---|
+| `npm start` | Starts the app |
+| `npm run dev` | Starts the app and restarts it when a file changes |
+| `npm run seed` | Creates the tables and adds the sample data. `npm start` already does this. It changes nothing when there is data. |
+| `npm test` | Runs the tests. They use a temporary database in memory and need no internet. |
+
+## Environment variables
+Both are optional. To change one, copy `.env.example` to `.env`.
+
+| Name | Purpose | Default |
+|---|---|---|
+| `PORT` | Port of the server | `3000` |
+| `DATABASE_FILE` | Where the SQLite file is saved | `data/lab.db` |
+
+## Database schema
+The SQL is in [src/db/schema.sql](src/db/schema.sql) and [src/db/reservations.sql](src/db/reservations.sql).
+
+```mermaid
+erDiagram
+    users ||--o{ sessions : "logs in with"
+    users ||--o{ reservations : makes
+    users ||--o{ issues : reports
+    computers ||--o{ reservations : "is reserved in"
+    computers ||--o{ issues : "has"
+
+    users {
+        integer id PK
+        text username UK
+        text full_name
+        text password_hash
+        text role "student or staff"
+        text created_at
+    }
+    sessions {
+        text token_hash PK
+        integer user_id FK
+        text expires_at
+    }
+    computers {
+        integer id PK
+        text name UK
+    }
+    reservations {
+        integer id PK
+        integer student_id FK
+        integer computer_id FK
+        text reservation_date
+        text start_time
+        text end_time
+        integer holiday_check_unavailable "0 or 1"
+        text created_at
+    }
+    issues {
+        integer id PK
+        integer student_id FK
+        integer computer_id FK
+        text category
+        text description
+        text status
+        text created_at
+    }
+```
+
+### Sample data
+`npm run seed` adds these records. All names are made up.
+
+| Record | Count |
+|---|---|
+| Students | 20 |
+| Staff | 20 |
+| Computers | 40 |
+| Reservations | 20 |
+| Issues | 20 |
+
+### Test logins
+| Role | Usernames | Password |
+|---|---|---|
+| Student | `student01` to `student20` | `LabSample2026` |
+| Staff | `staff01` to `staff20` | `LabSample2026` |
+
+## Login
+Anyone can register as a student. Staff accounts only come from the sample data.
+Passwords are hashed with scrypt. A login lasts 7 days, or until the user logs out.
+
+| Method and path | Description | Request body | Sample response | Role |
+|---|---|---|---|---|
+| POST /api/auth/register | Create a student account and log in | `{"fullName":"Juan Cruz","username":"juan01","password":"my-password"}` | 201 `{"id":1001,"username":"juan01","fullName":"Juan Cruz","role":"student"}` | Anyone |
+| POST /api/auth/login | Log in | `{"username":"juan01","password":"my-password"}` | `{"id":1001,"username":"juan01","fullName":"Juan Cruz","role":"student"}` | Anyone |
+| POST /api/auth/logout | Log out | none | 204 | Anyone |
+| GET /api/auth/me | Who is logged in | none | `{"id":1001,"username":"juan01","fullName":"Juan Cruz","role":"student"}` | Student, staff |
+| GET /api/computers | List computers | none | `[{"id":1,"name":"Lab 1 - PC 01"}]` | Student, staff |
+
+Errors: 400 for invalid input, 401 for a wrong username or password, 409 when the username is taken.
+
+## Course topics (foundation and login)
+| Topic | File and function |
+|---|---|
+| Built-in modules (fs, path) | src/utils/logger.js, setLogFile and log |
+| Built-in module (crypto) | src/utils/passwords.js, hashPassword |
+| Callback turned into a promise | src/utils/passwords.js, scryptAsync |
+| Middleware | src/middleware/auth.js, loadUser; src/middleware/logRequests.js |
+| async/await | src/controllers/authController.js, login |
+| Error handling (try/catch/finally) | src/db/seed.js |
+
+## Deployment
+1. On Render, create a **Web Service** from this GitHub repository.
+2. Set the build command to `npm install` and the start command to `npm start`.
+3. Choose the Free instance type. No environment variables are needed, because Render sets `PORT` by itself.
+4. Open the live URL and test register, login, reserving and a holiday date.
+
+### Free-tier limits
+Checked in December 2026.
+
+- **Data on the live site is temporary.** Render's free service deletes new files every time it restarts, deploys or sleeps. The SQLite file is one of them, so new accounts, reservations and issues are lost, and only the sample data comes back.
+- The service sleeps after 15 minutes without visitors, and takes about 1 minute to wake up.
+- It can run for 750 hours per month.
+
+## AI usage (Part A)
+Claude helped plan and write the database, sample data, login, logging, tests and documentation of Part A.

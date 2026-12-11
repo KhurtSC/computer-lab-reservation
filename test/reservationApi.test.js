@@ -1,10 +1,9 @@
 import { after, before, beforeEach, describe, mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { app } from '../src/app.js';
+import { loginAs } from './helpers/login.js';
 import { setFetch } from '../src/services/holidayService.js';
 import { manilaNow } from '../src/utils/time.js';
-
-process.env.FAKE_LOGIN = 'true';
 
 // The server uses the real clock here, so the dates must be in the future.
 const DAY = 24 * 60 * 60 * 1000;
@@ -32,13 +31,12 @@ beforeEach(() => {
   ]));
 });
 
-function call(path, { method = 'GET', body, role = 'student', userId = 1 } = {}) {
+async function call(path, { method = 'GET', body, role = 'student', userId = 1 } = {}) {
   return fetch(url + path, {
     method,
     headers: {
       'Content-Type': 'application/json',
-      'x-user-id': String(userId),
-      'x-role': role,
+      cookie: await loginAs(userId, role),
     },
     body: body && JSON.stringify(body),
   });
