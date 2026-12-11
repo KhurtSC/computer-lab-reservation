@@ -1,21 +1,10 @@
 import { after, before, beforeEach, describe, mock, test } from 'node:test';
 import assert from 'node:assert/strict';
-import express from 'express';
-import { fakeUser } from '../src/middleware/auth.js';
-import { reservationRoutes } from '../src/routes/reservationRoutes.js';
+import { app } from '../src/app.js';
 import { setFetch } from '../src/services/holidayService.js';
 import { manilaNow } from '../src/utils/time.js';
 
 process.env.FAKE_LOGIN = 'true';
-
-// Temporary test app. Use src/app.js instead once it mounts the reservation routes.
-const app = express();
-app.use(express.json());
-app.use(fakeUser);
-app.use('/api/reservations', reservationRoutes);
-app.use((err, req, res, next) => {
-  res.status(err.status || 500).json({ error: err.message });
-});
 
 // The server uses the real clock here, so the dates must be in the future.
 const DAY = 24 * 60 * 60 * 1000;

@@ -1,19 +1,9 @@
 import { after, before, mock, test } from 'node:test';
 import assert from 'node:assert/strict';
-import express from 'express';
-import { fakeUser } from '../src/middleware/auth.js';
-import { holidayRoutes } from '../src/routes/holidayRoutes.js';
+import { app } from '../src/app.js';
 import { setFetch } from '../src/services/holidayService.js';
 
 process.env.FAKE_LOGIN = 'true';
-
-// Temporary test app. Use src/app.js instead once it mounts the holiday routes.
-const app = express();
-app.use(fakeUser);
-app.use('/api/holidays', holidayRoutes);
-app.use((err, req, res, next) => {
-  res.status(err.status || 500).json({ error: err.message });
-});
 
 const student = { 'x-user-id': '1', 'x-role': 'student' };
 const christmas = {
