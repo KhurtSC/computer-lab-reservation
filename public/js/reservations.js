@@ -2,8 +2,11 @@ import { api } from './api.js';
 import {
   addButton, addDeleteButton, formatDate, loadReservations, toItem,
 } from './reservationList.js';
+import { requirePage } from './session.js';
 
-const COMPUTER_COUNT = 40; // used until GET /api/computers exists
+await requirePage('student');
+
+const COMPUTER_COUNT = 40; // used when GET /api/computers fails
 
 const form = document.querySelector('#reserve');
 const formTitle = document.querySelector('#form-title');
@@ -19,13 +22,13 @@ let editingId = null; // null means the form creates a new reservation
 // ---- My reservations ----
 
 function load() {
-  return loadReservations('student', studentItem, 'You have no reservations yet.');
+  return loadReservations(studentItem, 'You have no reservations yet.');
 }
 
 function studentItem(reservation) {
   const item = toItem(reservation);
   addButton(item, 'Edit', () => startEditing(reservation));
-  addDeleteButton(item, reservation, 'student', () => {
+  addDeleteButton(item, reservation, () => {
     if (editingId === reservation.id) stopEditing();
     message.textContent = 'Reservation deleted.';
     return load();
@@ -67,9 +70,9 @@ async function save(event) {
   try {
     const body = Object.fromEntries(new FormData(form));
     if (isEdit) {
-      await api(`/api/reservations/${editingId}`, 'student', { method: 'PUT', body });
+      await api(`/api/reservations/${editingId}`, { method: 'PUT', body });
     } else {
-      await api('/api/reservations', 'student', { method: 'POST', body });
+      await api('/api/reservations', { method: 'POST', body });
     }
     stopEditing();
     message.textContent = isEdit ? 'Changes saved.' : 'Computer reserved.';
@@ -83,7 +86,7 @@ async function save(event) {
 
 // ---- Holidays ----
 
-const getHolidays = (year) => api(`/api/holidays?year=${year}`, 'student');
+const getHolidays = (year) => api(`/api/holidays?year=${year}`);
 
 // Blocks the form when the chosen date is a holiday.
 async function checkDate() {
@@ -125,7 +128,7 @@ async function showClosedDays() {
 async function fillComputers() {
   let computers;
   try {
-    computers = await api('/api/computers', 'student');
+    computers = await api('/api/computers');
   } catch {
     computers = Array.from({ length: COMPUTER_COUNT }, (_, index) => ({
       id: index + 1,

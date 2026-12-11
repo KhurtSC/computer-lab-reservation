@@ -5,10 +5,23 @@ import assert from 'node:assert/strict';
 const base = process.env.BASE_URL || 'http://localhost:3000';
 const good = { computerId: '3', category: 'hardware', description: 'No power' };
 
+// Our version needs a login (run npm run seed first). The slop version has none,
+// so it answers 404 without a cookie and the checks continue without one.
+async function logIn(username) {
+  const res = await fetch(`${base}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password: 'LabSample2026' }),
+  });
+  return res.headers.get('set-cookie')?.split(';')[0] ?? '';
+}
+
+const cookies = { student: await logIn('student01'), staff: await logIn('staff01') };
+
 function call(method, path, body, role = 'student') {
   return fetch(base + path, {
     method,
-    headers: { 'Content-Type': 'application/json', 'x-user-id': '1', 'x-role': role },
+    headers: { 'Content-Type': 'application/json', cookie: cookies[role] },
     body: body && JSON.stringify(body),
   });
 }

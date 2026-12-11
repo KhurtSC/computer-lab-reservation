@@ -1,88 +1,107 @@
 # Try the Part B endpoints with the REST Client extension in VS Code.
-# First create .env with PORT=3000 and FAKE_LOGIN=true, then run: npm run dev
-# The x- headers are the temporary login.
+# First run npm run seed, then: npm run dev
+# The extension keeps the login cookie, so send the requests from top to bottom.
 
 @host = http://localhost:3000
 
+### Log in as student01: 200
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "student01", "password": "LabSample2026" }
+
 ### Holidays: 200
 GET {{host}}/api/holidays?year=2026
-x-user-id: 1
-x-role: student
 
 ### Bad year: 400
 GET {{host}}/api/holidays?year=abc
-x-user-id: 1
-x-role: student
 
 ### A year the holiday API does not have: 400
 GET {{host}}/api/holidays?year=2040
-x-user-id: 1
-x-role: student
+
+### Log out: 204
+POST {{host}}/api/auth/logout
 
 ### Not logged in: 401
 GET {{host}}/api/holidays?year=2026
 
+### Log in as student01: 200
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "student01", "password": "LabSample2026" }
+
 ### Reserve a computer: 201
 POST {{host}}/api/reservations
 Content-Type: application/json
-x-user-id: 1
-x-role: student
 
 { "computerId": 3, "date": "2027-01-18", "startTime": "09:00", "endTime": "10:00" }
+
+### Log in as student02: 200
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "student02", "password": "LabSample2026" }
 
 ### Another student, same computer and time: 409
 POST {{host}}/api/reservations
 Content-Type: application/json
-x-user-id: 2
-x-role: student
 
 { "computerId": 3, "date": "2027-01-18", "startTime": "09:30", "endTime": "10:30" }
+
+### Log in as student01: 200
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "student01", "password": "LabSample2026" }
 
 ### End before start: 400
 POST {{host}}/api/reservations
 Content-Type: application/json
-x-user-id: 1
-x-role: student
 
 { "computerId": 3, "date": "2027-01-18", "startTime": "10:00", "endTime": "09:00" }
 
 ### Christmas Day: 400
 POST {{host}}/api/reservations
 Content-Type: application/json
-x-user-id: 1
-x-role: student
 
 { "computerId": 3, "date": "2026-12-25", "startTime": "09:00", "endTime": "10:00" }
 
 ### My reservations: 200
 GET {{host}}/api/reservations
-x-user-id: 1
-x-role: student
+
+### Log in as staff01: 200
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "staff01", "password": "LabSample2026" }
 
 ### All reservations, as staff: 200
 GET {{host}}/api/reservations
-x-user-id: 100
-x-role: staff
+
+### Log in as student02: 200
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "student02", "password": "LabSample2026" }
 
 ### Someone else's reservation: 403
 GET {{host}}/api/reservations/1
-x-user-id: 2
-x-role: student
+
+### Log in as student01: 200
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "student01", "password": "LabSample2026" }
 
 ### A reservation that does not exist: 404
 GET {{host}}/api/reservations/999
-x-user-id: 1
-x-role: student
 
 ### Edit my reservation: 200
 PUT {{host}}/api/reservations/1
 Content-Type: application/json
-x-user-id: 1
-x-role: student
 
 { "computerId": 3, "date": "2027-01-18", "startTime": "13:00", "endTime": "15:00" }
 
 ### Delete my reservation: 204
 DELETE {{host}}/api/reservations/1
-x-user-id: 1
-x-role: student

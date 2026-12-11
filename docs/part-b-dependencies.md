@@ -1,81 +1,45 @@
 # Part B: what I need from other members
 
-Owner: Member 2 (Reservations). Nothing here stops Part B from being finished and tested.
-Items 2 to 4 are needed before reservations work on the live site.
+Owner: Member 2 (Reservations). Part B works on the live site. Only items 6 and 8 are left.
 
 | # | Who | What | Blocking Part B? | Status |
 |---|---|---|---|---|
-| 1 | Member 2, agreed with Member 3 | Mount my routes in `src/app.js` | No | Done, merged on December 11 |
-| 2 | Member 1 | Real login that sets `req.user` | No | Waiting |
-| 3 | Member 1 | Database pool, my SQL, 20 seeded reservations | No | Waiting |
-| 4 | Member 1 | `users` and `computers` tables | No | Waiting |
-| 5 | Member 1 | `GET /api/computers` | No | Waiting |
+| 1 | Member 2, agreed with Member 3 | Mount my routes in `src/app.js` | No | Done |
+| 2 | Member 1 | Real login that sets `req.user` | No | Done in Part A |
+| 3 | Member 1 | Database pool, my SQL, 20 seeded reservations | No | Done in Part A |
+| 4 | Member 1 | `users` and `computers` tables | No | Done in Part A |
+| 5 | Member 1 | `GET /api/computers` | No | Done in Part A |
 | 6 | Member 3 | Links to my pages | No | Waiting |
-| 7 | Member 1 | Remove the fake login headers from `public/js/api.js` | No | Waiting |
+| 7 | Member 1 | Remove the fake login headers from `public/js/api.js` | No | Done in Part A |
 | 8 | Member 3 | Update the architecture page and README diagram | No | Waiting |
 
 ## 1. Mount my routes (done)
 
 Member 3's progress report asked me to add my own routes, so I added four lines to `src/app.js`: two imports and two `app.use` lines. They are above the 404 handler, because routes below it would never run. My endpoint tests now use the real app.
 
-## 2. Real login (Member 1)
+## 2. Real login (Member 1, done)
 
-- **What I need:** middleware that sets `req.user = { id, role }`. `id` must be a **number** and `role` must be `'student'` or `'staff'`. Keep `requireRole` in `src/middleware/auth.js` with the same name.
-- **Why:** I compare `reservation.studentId === req.user.id`, so the text `'1'` would not match the number `1`.
-- **Tests:** `test/reservationApi.test.js` and `test/holidayApi.test.js` log in with the `x-user-id` and `x-role` headers. Please tell me before removing `fakeUser`, so we can update them together.
-- **Meanwhile:** the existing `fakeUser` middleware with `FAKE_LOGIN=true`.
+The login cookie sets `req.user` with the `id` and `role` my code uses. My endpoint tests log in with `loginAs()` from `test/helpers/login.js`.
 
-## 3. Database (Member 1)
+## 3. Database (Member 1, done)
 
-- **What I need:**
-  - the `pg` package and one shared pool. Below I assume it is `export const pool` in `src/db/pool.js`.
-  - no separate `reservations` table. Please use mine, because it has the rules that stop double booking.
-  - `src/db/reservations.sql` run after the `users` and `computers` tables are created
-  - my 20 sample reservations added by `npm run seed`, after the users and computers. They need students with ids 1 to 20 and computers with ids 1 to 20. Running it twice is safe.
+The group uses SQLite, not PostgreSQL. Reservations are saved in the same file as everything else.
 
-    ```js
-    import { seedReservations } from './seedReservations.js';
+- `src/db/reservations.sql` creates the table.
+- `src/db/reservationStore.js` is the only store. It uses `checkConflicts` to refuse an overlap before it saves.
+- `npm run seed` adds the 20 sample reservations.
 
-    await seedReservations(pool);
-    ```
+## 4. Tables my foreign keys point to (Member 1, done)
 
-  - these lines in `src/server.js`, before `app.listen`, so reservations use the database:
+`users` and `computers` are in `src/db/schema.sql`, with the columns I asked for. The pages now show real names.
 
-    ```js
-    import { pool } from './db/pool.js';
-    import { createPgStore } from './db/reservationStore.pg.js';
-    import { setReservationStore } from './controllers/reservationController.js';
+## 5. List of computers (Member 1, done)
 
-    setReservationStore(createPgStore(pool));
-    ```
-
-    Please keep them out of `src/app.js`: the tests import that file and must not use the real database.
-- **Careful:** `src/server.js` loads `.env` after its imports have run. With `npm start` on your own computer, a pool created in an imported file can miss `DATABASE_URL`.
-- **Why:** reservations are lost on every restart until then.
-- **Meanwhile:** an in-memory store with the same function names. I tested the SQL and the PostgreSQL store on a temporary database, using the table columns assumed in item 4.
-
-## 4. Tables my foreign keys point to (Member 1)
-
-- **What I need:** these columns, or the real names if they are different.
-
-  ```sql
-  users     (id INTEGER PRIMARY KEY, full_name TEXT, role TEXT)
-  computers (id INTEGER PRIMARY KEY, name TEXT)
-  ```
-
-  Please use `INTEGER` and not `BIGINT`: the `pg` package returns `BIGINT` as text, which breaks item 2.
-- **Why:** each reservation points to a student and a computer, and the staff page shows their names.
-- **Meanwhile:** the pages show "Student 1" and "Computer 3".
-
-## 5. List of computers (Member 1)
-
-- **What I need:** `GET /api/computers` for logged-in users, returning `[{ "id": 1, "name": "Lab 1 - PC 01" }]`.
-- **Why:** it fills the computer picker. Member 3's progress report gives this task to Member 1.
-- **Meanwhile:** a fixed list of computers 1 to 40 (2 labs of 20). My page already asks for `/api/computers` first, so it will use the real list without any change.
+`GET /api/computers` fills the computer list on my page. If it fails, the page shows computers 1 to 40.
 
 ## 6. Links to my pages (Member 3)
 
-- **What I need:** these links in the `<nav>` of `index.html`, `student.html` and `staff.html`, after my `feature/reservation-pages` branch is merged.
+- **What I need:** these links in the `<nav>` of `index.html`, `student.html`, `staff.html`, `login.html` and `register.html`.
 
   ```html
   <a href="reservations.html">My reservations</a>
@@ -92,11 +56,9 @@ Member 3's progress report asked me to add my own routes, so I added four lines 
 
 - **Meanwhile:** open the pages by typing the address.
 
-## 7. Fake login headers (Member 1)
+## 7. Fake login headers (Member 1, done)
 
-- **What I need:** remove `x-user-id` and `x-role` from `public/js/api.js` when real login works.
-- **Why:** it always sends student 1 or staff 100, so every student would look like the same person.
-- **Meanwhile:** I use `api()` as it is.
+`public/js/api.js` no longer sends them. The browser sends the login cookie by itself.
 
 ## 8. Architecture page and diagram (Member 3)
 
@@ -108,6 +70,5 @@ Member 3's progress report asked me to add my own routes, so I added four lines 
     4. `getHolidays` asks Nager.Date (5-second timeout, saved per year). If it is down, the reservation is marked "holiday check unavailable".
     5. The store refuses an overlapping reservation (409) or saves it (201).
     6. The page reloads the student's reservations.
-  - There and in the README diagram, change reservations and Nager.Date from "Planned" to "Live" after my branches are merged. My API and pages work now, with in-memory data.
+  - There and in the README diagram, change reservations and Nager.Date from "Planned" to "Live". They work on the live site with the SQLite database.
 - **Why:** the page must describe our real system, and reserving is the main feature.
-- **Meanwhile:** "Planned" is correct for now.
