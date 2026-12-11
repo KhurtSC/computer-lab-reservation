@@ -312,7 +312,7 @@ Accessibility, responsiveness and performance were measured on the report page, 
 |---|---|
 | Accounts and database (Part A) | Claude helped plan and write the database, sample data, login, logging, tests and documentation. |
 | Reservations (Part B) | Claude helped plan and write the reservation and holiday features, their pages, tests and documentation. |
-| Issue reporting and showcase (Part C) | AI helped build the issue feature, its pages and tests, the architecture page and the compare page. The AI slop version is AI output that was kept without changes. |
+| Issue reporting and showcase (Part C) | Claude helped build the issue feature, its pages and tests, the architecture page and the compare page. The AI slop version is output from Claude that was kept without changes. |
 | Page links, architecture page, comparison and README | Claude helped connect the pages, add the computer list to the report page, update the architecture page, measure and screenshot the two versions for the comparison, and organize this README. |
 
 ## Contributors
