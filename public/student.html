@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report an issue</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <h1>Report an issue</h1>
+  <form id="report">
+    <label>Computer number <input name="computerId" type="number" min="1" required></label>
+    <label>Category
+      <select name="category" required>
+        <option value="">Choose one</option>
+        <option value="hardware">Hardware</option>
+        <option value="software">Software</option>
+        <option value="network">Network</option>
+        <option value="other">Other</option>
+      </select>
+    </label>
+    <label>What is wrong? <textarea name="description" minlength="5" maxlength="500" required></textarea></label>
+    <button>Send report</button>
+    <p id="message" role="status"></p>
+  </form>
+  <h2>My reports</h2>
+  <p id="state"></p>
+  <ul id="issues"></ul>
+  <script type="module" src="js/student.js"></script>
+</body>
+</html>

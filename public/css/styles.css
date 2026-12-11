@@ -1,0 +1,6 @@
+body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1rem; }
+label { display: block; margin-bottom: 0.75rem; }
+input, select, textarea { display: block; width: 100%; box-sizing: border-box; padding: 0.5rem; font: inherit; }
+button { padding: 0.5rem 1rem; margin: 0 0.5rem 0.5rem 0; font: inherit; }
+ul { list-style: none; padding: 0; }
+li { border: 1px solid #ccc; border-radius: 0.5rem; padding: 0.75rem; margin-bottom: 0.75rem; overflow-wrap: anywhere; }
