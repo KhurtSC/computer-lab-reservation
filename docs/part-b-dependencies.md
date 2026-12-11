@@ -29,7 +29,8 @@ Items 1 to 4 are needed before reservations work on the live site.
   ```
 
 - **Why:** without them my API returns 404 in the real app. Below the 404 handler they would never run.
-- **Meanwhile:** my endpoint tests build a small test app. They switch to the real app once this is done.
+- **Meanwhile:** my endpoint tests build a small test app, and `node dev/part-b-server.js` runs Part B on port 3001.
+- **After this is done, I will:** switch those tests to `src/app.js` and delete `dev/part-b-server.js`.
 
 ## 2. Real login (Member 1)
 
