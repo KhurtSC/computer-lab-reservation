@@ -317,4 +317,6 @@ Accessibility, responsiveness and performance were measured on the report page, 
 ## Contributors
 | Name | GitHub username | Role |
 |---|---|---|
+| Mark Allen Medrano | [Aizz27](https://github.com/Aizz27) | Member 1: Accounts, database and deployment |
 | King Charles Arwin C. Volante | [codew-kicha](https://github.com/codew-kicha) | Member 2: Reservations and holiday API |
+| Khurt S. Calicdan | [KhurtSC](https://github.com/KhurtSC) | Member 3: Issue reporting, architecture page and AI slop comparison |
