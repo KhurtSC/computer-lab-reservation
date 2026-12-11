@@ -7,25 +7,52 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <h1>Report an issue</h1>
-  <form id="report">
-    <label>Computer number <input name="computerId" type="number" min="1" required></label>
-    <label>Category
-      <select name="category" required>
-        <option value="">Choose one</option>
-        <option value="hardware">Hardware</option>
-        <option value="software">Software</option>
-        <option value="network">Network</option>
-        <option value="other">Other</option>
-      </select>
-    </label>
-    <label>What is wrong? <textarea name="description" minlength="5" maxlength="500" required></textarea></label>
-    <button>Send report</button>
-    <p id="message" role="status"></p>
-  </form>
-  <h2>My reports</h2>
-  <p id="state"></p>
-  <ul id="issues"></ul>
+  <header class="masthead">
+    <div class="wrap brand">
+      <span class="crest" aria-hidden="true">CL</span>
+      <p><strong>Computer Laboratory</strong><span>Report and Respond</span></p>
+    </div>
+    <nav aria-label="Main">
+      <div class="wrap">
+        <a href="index.html">Home</a>
+        <a href="student.html" aria-current="page">Report an issue</a>
+        <a href="staff.html">Lab issues</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="page-title">
+      <h1>Report an issue</h1>
+      <p>Give the computer number and describe the problem.</p>
+    </div>
+
+    <form id="report" class="panel">
+      <div class="fields">
+        <label>Computer number <input name="computerId" type="number" min="1" required></label>
+        <label>Category
+          <select name="category" required>
+            <option value="">Choose one</option>
+            <option value="hardware">Hardware</option>
+            <option value="software">Software</option>
+            <option value="network">Network</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+      </div>
+      <label>What is wrong? <textarea name="description" minlength="5" maxlength="500" required></textarea></label>
+      <button>Send report</button>
+      <p id="message" role="status"></p>
+    </form>
+
+    <section>
+      <h2>My reports</h2>
+      <p id="state"></p>
+      <ul id="issues"></ul>
+    </section>
+  </main>
+
+  <footer style=text-align:center;>Computer Laboratory &middot; Usage Portal</footer>
   <script type="module" src="js/student.js"></script>
 </body>
 </html>

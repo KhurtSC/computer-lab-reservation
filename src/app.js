@@ -5,7 +5,7 @@ import { issueRoutes } from './routes/issueRoutes.js';
 export const app = express();
 
 app.use(express.json());
-app.use(express.static('public'));
+app.use(express.static('public', { extensions: ['html'] }));
 app.use(fakeUser);
 
 app.use('/api/issues', issueRoutes);

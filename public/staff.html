@@ -7,10 +7,32 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <h1>Lab issues</h1>
-  <p id="totals"></p>
-  <p id="state" role="status"></p>
-  <ul id="issues"></ul>
+  <header class="masthead">
+    <div class="wrap brand">
+      <span class="crest" aria-hidden="true">CL</span>
+      <p><strong>Computer Laboratory</strong><span>Report and Respond</span></p>
+    </div>
+    <nav aria-label="Main">
+      <div class="wrap">
+        <a href="index.html">Home</a>
+        <a href="student.html">Report an issue</a>
+        <a href="staff.html" aria-current="page">Lab issues</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="page-title">
+      <h1>Lab issues</h1>
+      <p>Problems reported in the computer laboratory.</p>
+    </div>
+
+    <p id="totals"></p>
+    <p id="state" role="status"></p>
+    <ul id="issues"></ul>
+  </main>
+
+  <footer style=text-align:center;>Computer Laboratory &middot; Usage Portal</footer>
   <script type="module" src="js/staff.js"></script>
 </body>
 </html>
