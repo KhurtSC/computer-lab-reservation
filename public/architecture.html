@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System architecture</title>
+  <style>
+    :root { color-scheme: light dark; --live: #15803d; --off: #6b7280; --sim: #d97706; --plan: #2563eb; }
+    body { font-family: system-ui, sans-serif; max-width: 55rem; margin: 0 auto; padding: 1rem; line-height: 1.5; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .box { flex: 1 1 12rem; border: 1px solid #888; border-left: 8px solid; border-radius: 0.4rem; padding: 0.6rem; }
+    .live { border-left-color: var(--live); }
+    .off { border-left-color: var(--off); }
+    .sim { border-left-color: var(--sim); }
+    .plan { border-left-color: var(--plan); }
+    .link { text-align: center; margin: 0.4rem 0; }
+    h3 { margin-bottom: 0.4rem; }
+  </style>
+</head>
+<body>
+  <h1>Computer Lab Reservation and Issue Reporting</h1>
+  <p>Students reserve lab computers and report problems. Lab staff manage both.</p>
+  <div class="row">
+    <div class="box live">Live: working in the code</div>
+    <div class="box off">Inactive: built, switched off</div>
+    <div class="box sim">Simulated: temporary stand-in</div>
+    <div class="box plan">Planned: not built yet</div>
+  </div>
+
+  <h2>Layers</h2>
+  <h3>1. Users</h3>
+  <div class="row"><div class="box live">Student</div><div class="box live">Lab staff</div></div>
+  <p class="link">↓ use a web browser</p>
+  <h3>2. Hosting and external services</h3>
+  <div class="row"><div class="box plan">Render web service</div><div class="box live">GitHub repository</div></div>
+  <p class="link">↓ serves pages</p>
+  <h3>3. Frontend (HTML, CSS, JavaScript)</h3>
+  <div class="row"><div class="box live">Issue report and staff pages</div><div class="box live">Compare and architecture pages</div><div class="box plan">Login and reservation pages</div></div>
+  <p class="link">↓ JSON over the REST API</p>
+  <h3>4. Backend (Node.js, Express)</h3>
+  <div class="row"><div class="box live">Issue routes, controller and rules</div><div class="box live">Role check and error handler</div><div class="box sim">Login (temporary headers)</div><div class="box plan">Reservation routes</div></div>
+  <p class="link">↓ reads and writes</p>
+  <h3>5. Data</h3>
+  <div class="row"><div class="box sim">Issues kept in memory</div><div class="box plan">Neon PostgreSQL</div></div>
+  <p class="link">↓ the backend requests holidays</p>
+  <h3>6. External APIs</h3>
+  <div class="row"><div class="box plan">Nager.Date holidays</div></div>
+
+  <h2>Build and deployment</h2>
+  <div class="row">
+    <div class="box live">1. Local development</div>
+    <div class="box live">2. Push to GitHub</div>
+    <div class="box plan">3. Render deploys</div>
+    <div class="box plan">4. Live URL</div>
+  </div>
+
+  <h2>Runtime flows</h2>
+  <h3>Reporting an issue</h3>
+  <ol>
+    <li>A student fills in the form and sends it.</li>
+    <li>The page calls POST /api/issues.</li>
+    <li>The server checks the role and validates the report.</li>
+    <li>The issue is saved as Open (in memory for now).</li>
+    <li>An event logs it, and the page refreshes the student’s list.</li>
+  </ol>
+  <h3>Reserving a computer (planned)</h3>
+  <ol>
+    <li>A student chooses a computer, date and time.</li>
+    <li>The page calls POST /api/reservations.</li>
+    <li>The server checks the rules, holidays and overlaps.</li>
+    <li>The reservation is saved, or an error is returned.</li>
+  </ol>
+
+  <h2>Not built yet</h2>
+  <p>Real login, database, reservations, holiday check and deployment. Payments and email notices are not part of this system.</p>
+</body>
+</html>
