@@ -1,8 +1,8 @@
 # Try the Part B endpoints with the REST Client extension in VS Code.
-# First run: node dev/part-b-server.js
+# First create .env with PORT=3000 and FAKE_LOGIN=true, then run: npm run dev
 # The x- headers are the temporary login.
 
-@host = http://localhost:3001
+@host = http://localhost:3000
 
 ### Holidays: 200
 GET {{host}}/api/holidays?year=2026
