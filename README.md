@@ -3,7 +3,7 @@
 See [docs/architecture.html](docs/architecture.html).
 
 ```mermaid
-flowchart TB
+flowchart LR
     subgraph S["Computer Lab System"]
         U["👥 Students and lab staff"]
         G["GitHub repository"]
