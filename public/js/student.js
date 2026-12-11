@@ -1,0 +1,40 @@
+import { api, describe } from './api.js';
+
+const form = document.querySelector('#report');
+const message = document.querySelector('#message');
+const state = document.querySelector('#state');
+const list = document.querySelector('#issues');
+
+function loadIssues() {
+  state.textContent = 'Loading…';
+  list.setAttribute('aria-busy', 'true');
+  api('/api/issues', 'student')
+    .then((issues) => {
+      list.replaceChildren(...issues.map(describe));
+      state.textContent = issues.length ? '' : 'No reports yet.';
+    })
+    .catch((error) => {
+      state.textContent = error.message;
+    })
+    .finally(() => list.removeAttribute('aria-busy'));
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = form.querySelector('button');
+  button.disabled = true;
+  message.textContent = 'Sending…';
+  try {
+    const body = Object.fromEntries(new FormData(form));
+    await api('/api/issues', 'student', { method: 'POST', body });
+    form.reset();
+    message.textContent = 'Report sent.';
+    loadIssues();
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+loadIssues();

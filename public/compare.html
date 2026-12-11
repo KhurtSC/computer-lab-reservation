@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI slop comparison</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 70rem; margin: 0 auto; padding: 1rem; }
+    .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; align-items: start; }
+    figure { margin: 0; }
+    img { max-width: 100%; border: 1px solid #999; }
+  </style>
+</head>
+<body>
+  <h1>AI slop comparison</h1>
+
+  <h2>Desktop</h2>
+  <div class="pair">
+    <figure><figcaption>Before</figcaption><img src="images/compare/before-desktop.png" alt="AI slop report page on desktop"></figure>
+    <figure><figcaption>After</figcaption><img src="images/compare/after-desktop.png" alt="Our report page on desktop"></figure>
+  </div>
+
+  <h2>Phone</h2>
+  <div class="pair">
+    <figure><figcaption>Before</figcaption><img src="images/compare/before-phone.png" alt="AI slop report page on a phone"></figure>
+    <figure><figcaption>After</figcaption><img src="images/compare/after-phone.png" alt="Our report page on a phone"></figure>
+  </div>
+
+  <h2>Same tests on both versions</h2>
+  <div class="pair">
+    <figure><figcaption>AI slop: 3 of 5 passed</figcaption><img src="images/compare/tests-slop.png" alt="Test results of the AI slop version"></figure>
+    <figure><figcaption>Ours: 5 of 5 passed</figcaption><img src="images/compare/tests-ours.png" alt="Test results of our version"></figure>
+  </div>
+</body>
+</html>

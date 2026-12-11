@@ -24,3 +24,9 @@ test('returns a JSON 404 for an unknown route', async () => {
   assert.equal(res.status, 404);
   assert.deepEqual(await res.json(), { error: 'Not found' });
 });
+
+
+test('serves the compare page', async () => {
+  const res = await fetch(`${url}/compare`);
+  assert.equal(res.status, 200);
+});
