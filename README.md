@@ -3,7 +3,7 @@
 See [docs/architecture.html](docs/architecture.html).
 
 ```mermaid
-flowchart TB
+flowchart LR
     subgraph S["Computer Lab System"]
         U["👥 Students and lab staff"]
         G["GitHub repository"]
@@ -71,8 +71,3 @@ Sample responses are shortened.
 | Documentation | A few comments | Comments and README |
 
 Screenshots: /compare
-
-## AI usage disclosure
-Claude helped plan and write the issue feature, tests, compare and architecture
-pages. Another AI tool (name: ____) redesigned our pages. An AI tool (name: ____)
-made the unreviewed slop version.
