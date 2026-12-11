@@ -61,7 +61,7 @@ Run `npm test`. The tests need no internet and no database.
 | test/holidayService.test.js | Holiday API with a fake fetch: success, cache, timeout, errors |
 | test/holidayApi.test.js | Holidays endpoint: 200, 400, 401, 503 |
 | test/reservationApi.test.js | Reservation endpoints: 200, 201, 204, 400, 401, 403, 404, 409, and two requests at the same moment |
-| test/reservationStorePg.test.js | PostgreSQL store with a fake database, and the sample data |
+| test/database.test.js | Reservations in a real SQLite database in memory, and the sample data |
 
 Results: docs/test-results-part-b.txt
 

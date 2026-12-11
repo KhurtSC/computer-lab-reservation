@@ -1,16 +1,25 @@
+import { listComputers } from '../db/computerStore.js';
 import * as store from '../db/issueStore.js';
 import {
   validateIssue,
   checkStatusChange,
   countByStatus,
 } from '../services/issueRules.js';
-import { HttpError } from '../utils/errors.js';
+import { HttpError, ValidationError } from '../utils/errors.js';
 import { issueEvents } from '../utils/issueEvents.js';
 
 async function findOr404(id) {
-  const issue = await store.findIssue(Number(id));
+  // Ids are whole numbers, so anything else cannot exist.
+  const issue = /^\d{1,9}$/.test(id) && (await store.findIssue(Number(id)));
   if (!issue) throw new HttpError(404, 'Issue not found');
   return issue;
+}
+
+async function checkComputerExists(id) {
+  const computers = await listComputers();
+  if (!computers.some((computer) => computer.id === id)) {
+    throw new ValidationError('That computer does not exist');
+  }
 }
 
 export async function list(req, res) {
@@ -29,6 +38,7 @@ export async function show(req, res) {
 
 export async function create(req, res) {
   const data = validateIssue(req.body);
+  await checkComputerExists(data.computerId);
   const issue = await store.createIssue({ ...data, studentId: req.user.id });
   issueEvents.emit('created', issue);
   res.status(201).json(issue);

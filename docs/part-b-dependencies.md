@@ -6,12 +6,12 @@ Items 2 to 4 are needed before reservations work on the live site.
 | # | Who | What | Blocking Part B? | Status |
 |---|---|---|---|---|
 | 1 | Member 2, agreed with Member 3 | Mount my routes in `src/app.js` | No | Done in `feature/mount-reservations` |
-| 2 | Member 1 | Real login that sets `req.user` | No | Waiting |
-| 3 | Member 1 | Database pool, my SQL, 20 seeded reservations | No | Waiting |
-| 4 | Member 1 | `users` and `computers` tables | No | Waiting |
-| 5 | Member 1 | `GET /api/computers` | No | Waiting |
+| 2 | Member 1 | Real login that sets `req.user` | No | Done in Part A |
+| 3 | Member 1 | Database pool, my SQL, 20 seeded reservations | No | Done in Part A |
+| 4 | Member 1 | `users` and `computers` tables | No | Done in Part A |
+| 5 | Member 1 | `GET /api/computers` | No | Done in Part A |
 | 6 | Member 3 | Links to my pages | No | Waiting |
-| 7 | Member 1 | Remove the fake login headers from `public/js/api.js` | No | Waiting |
+| 7 | Member 1 | Remove the fake login headers from `public/js/api.js` | No | Done in Part A |
 | 8 | Member 3 | Update the architecture page and README diagram | No | Waiting |
 
 ## 1. Mount my routes (done)
@@ -25,47 +25,17 @@ Member 3's progress report asked me to add my own routes, so I added four lines 
 - **Tests:** `test/reservationApi.test.js` and `test/holidayApi.test.js` log in with the `x-user-id` and `x-role` headers. Please tell me before removing `fakeUser`, so we can update them together.
 - **Meanwhile:** the existing `fakeUser` middleware with `FAKE_LOGIN=true`.
 
-## 3. Database (Member 1)
+## 3. Database (Member 1, done)
 
-- **What I need:**
-  - the `pg` package and one shared pool. Below I assume it is `export const pool` in `src/db/pool.js`.
-  - no separate `reservations` table. Please use mine, because it has the rules that stop double booking.
-  - `src/db/reservations.sql` run after the `users` and `computers` tables are created
-  - my 20 sample reservations added by `npm run seed`, after the users and computers. They need students with ids 1 to 20 and computers with ids 1 to 20. Running it twice is safe.
+The group uses SQLite, not PostgreSQL. Reservations are saved in the same file as everything else.
 
-    ```js
-    import { seedReservations } from './seedReservations.js';
+- `src/db/reservations.sql` creates the table.
+- `src/db/reservationStore.js` is the only store. It uses `checkConflicts` to refuse an overlap before it saves.
+- `npm run seed` adds the 20 sample reservations.
 
-    await seedReservations(pool);
-    ```
+## 4. Tables my foreign keys point to (Member 1, done)
 
-  - these lines in `src/server.js`, before `app.listen`, so reservations use the database:
-
-    ```js
-    import { pool } from './db/pool.js';
-    import { createPgStore } from './db/reservationStore.pg.js';
-    import { setReservationStore } from './controllers/reservationController.js';
-
-    setReservationStore(createPgStore(pool));
-    ```
-
-    Please keep them out of `src/app.js`: the tests import that file and must not use the real database.
-- **Careful:** `src/server.js` loads `.env` after its imports have run. With `npm start` on your own computer, a pool created in an imported file can miss `DATABASE_URL`.
-- **Why:** reservations are lost on every restart until then.
-- **Meanwhile:** an in-memory store with the same function names. I tested the SQL and the PostgreSQL store on a temporary database, using the table columns assumed in item 4.
-
-## 4. Tables my foreign keys point to (Member 1)
-
-- **What I need:** these columns, or the real names if they are different.
-
-  ```sql
-  users     (id INTEGER PRIMARY KEY, full_name TEXT, role TEXT)
-  computers (id INTEGER PRIMARY KEY, name TEXT)
-  ```
-
-  Please use `INTEGER` and not `BIGINT`: the `pg` package returns `BIGINT` as text, which breaks item 2.
-- **Why:** each reservation points to a student and a computer, and the staff page shows their names.
-- **Meanwhile:** the pages show "Student 1" and "Computer 3".
+`users` and `computers` are in `src/db/schema.sql`, with the columns I asked for. The pages now show real names.
 
 ## 5. List of computers (Member 1)
 

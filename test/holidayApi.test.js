@@ -1,11 +1,10 @@
 import { after, before, mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { app } from '../src/app.js';
+import { loginAs } from './helpers/login.js';
 import { setFetch } from '../src/services/holidayService.js';
 
-process.env.FAKE_LOGIN = 'true';
-
-const student = { 'x-user-id': '1', 'x-role': 'student' };
+const student = { cookie: await loginAs(1, 'student') };
 const christmas = {
   date: '2026-12-25',
   name: 'Christmas Day',

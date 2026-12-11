@@ -1,4 +1,7 @@
 import { api, describe } from './api.js';
+import { requirePage } from './session.js';
+
+await requirePage('staff');
 
 const NEXT_STATUS = { Open: 'In progress', 'In progress': 'Resolved' };
 const totals = document.querySelector('#totals');
@@ -27,11 +30,11 @@ function toItem(issue) {
   const status = NEXT_STATUS[issue.status];
   if (status) {
     addButton(item, `Mark ${status}`, () =>
-      api(url, 'staff', { method: 'PUT', body: { status } }));
+      api(url, { method: 'PUT', body: { status } }));
   }
   addButton(item, 'Delete', async () => {
     if (confirm('Delete this issue?')) {
-      await api(url, 'staff', { method: 'DELETE' });
+      await api(url, { method: 'DELETE' });
     }
   });
   return item;
@@ -40,8 +43,8 @@ function toItem(issue) {
 async function loadIssues() {
   state.textContent = 'Loading…';
   try {
-    const issues = await api('/api/issues', 'staff');
-    const counts = await api('/api/issues/summary', 'staff');
+    const issues = await api('/api/issues');
+    const counts = await api('/api/issues/summary');
     totals.textContent = Object.entries(counts)
       .map(([status, count]) => `${status}: ${count}`)
       .join(' | ');

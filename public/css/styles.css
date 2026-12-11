@@ -17,6 +17,14 @@ nav a { padding: 0.7rem 0.9rem; font-weight: 600; color: #dbe4f5; text-decoratio
 nav a:hover { color: #fff; background: var(--navy); }
 nav a[aria-current="page"] { color: var(--navy-dark); background: var(--gold); }
 
+/* Account: the name and Log out button, or the Log in and Register links */
+.account { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.4rem 0.75rem; margin-left: auto; font-size: 0.9rem; text-align: right; overflow-wrap: anywhere; }
+.account a { padding: 0.4rem 0; font-weight: 600; color: #fff; }
+.account button { margin: 0; padding: 0.4rem 0.9rem; }
+#auth { max-width: 26rem; }
+#auth button { width: 100%; min-height: 2.85rem; margin: 0; color: #fff; background: var(--navy); }
+.switch a { display: inline-block; padding: 0.4rem 0; color: var(--accent); }
+
 /* Page */
 main { flex: 1; padding-block: 1.75rem; }
 .page-title { margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); }
