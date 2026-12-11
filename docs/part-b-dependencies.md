@@ -16,7 +16,7 @@ Items 1 to 4 are needed before reservations work on the live site.
 
 ## 1. Mount my routes (Member 1)
 
-- **What I need:** these lines in `src/app.js`. Wait until my `feature/reservation-api` branch is merged, because the files do not exist before that.
+- **What I need:** these lines in `src/app.js`. My `feature/reservation-api` branch must be merged first, because it contains these files.
 
   ```js
   // with the other imports
@@ -28,7 +28,7 @@ Items 1 to 4 are needed before reservations work on the live site.
   app.use('/api/holidays', holidayRoutes);
   ```
 
-- **Why:** without them my API returns 404 in the real app. Below the 404 handler they would never run.
+- **Why:** without them my API returns 404 in the real app, and my pages show errors. Below the 404 handler they would never run.
 - **Meanwhile:** my endpoint tests build a small test app, and `node dev/part-b-server.js` runs Part B on port 3001.
 - **After this is done, I will:** switch those tests to `src/app.js` and delete `dev/part-b-server.js`.
 
@@ -83,7 +83,7 @@ Items 1 to 4 are needed before reservations work on the live site.
 
 - **What I need:** `GET /api/computers` for logged-in users, returning `[{ "id": 1, "name": "Lab 1 - PC 01" }]`.
 - **Why:** it fills the computer picker. The requirements do not say who makes it.
-- **Meanwhile:** a fixed list of computers 1 to 40 (2 labs of 20).
+- **Meanwhile:** a fixed list of computers 1 to 40 (2 labs of 20). My page already asks for `/api/computers` first, so it will use the real list without any change.
 
 ## 6. Links to my pages (Member 3)
 
@@ -95,7 +95,13 @@ Items 1 to 4 are needed before reservations work on the live site.
   ```
 
 - **Why:** users cannot find my pages without them.
-- **Note:** on phones `styles.css` keeps the nav on one row (`flex-wrap: nowrap`), so please check that five links fit.
+- **Note:** on phones `styles.css` keeps the nav on one row, and five links do not fit. This worked on my pages, inside `@media (max-width: 600px)`:
+
+  ```css
+  nav .wrap { flex-wrap: wrap; }
+  nav a { flex: 1 1 30%; }
+  ```
+
 - **Meanwhile:** open the pages by typing the address.
 
 ## 7. Fake login headers (Member 1 or 3)
