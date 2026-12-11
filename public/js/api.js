@@ -13,9 +13,10 @@ export async function api(path, { method = 'GET', body } = {}) {
 
 export function describe(issue) {
   const item = document.createElement('li');
+  item.dataset.status = issue.status; // styles.css uses this for the colored dot
   const title = document.createElement('strong');
   const text = document.createElement('p');
-  title.textContent = `Computer ${issue.computerId} · ${issue.category} · ${issue.status}`;
+  title.textContent = `${issue.computerName} · ${issue.category} · ${issue.status}`;
   text.textContent = issue.description;
   item.append(title, text);
   return item;

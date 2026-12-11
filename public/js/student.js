@@ -8,6 +8,17 @@ const message = document.querySelector('#message');
 const state = document.querySelector('#state');
 const list = document.querySelector('#issues');
 
+async function fillComputers() {
+  try {
+    const computers = await api('/api/computers');
+    form.elements.computerId.append(
+      ...computers.map(({ id, name }) => new Option(name, id))
+    );
+  } catch {
+    message.textContent = 'Could not load the computers. Please reload the page.';
+  }
+}
+
 function loadIssues() {
   state.textContent = 'Loading…';
   list.setAttribute('aria-busy', 'true');
@@ -40,4 +51,5 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
+fillComputers();
 loadIssues();
