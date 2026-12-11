@@ -1,6 +1,10 @@
-# computer-lab-reservation
+# Computer Lab Reservation and Issue Reporting
+Students reserve a lab computer and report problems, and lab staff manage both.
+
+Live site: https://computer-lab-reservation.onrender.com (it sleeps when nobody uses it, so the first visit can take about 1 minute)
+
 ## Architecture
-See [docs/architecture.html](docs/architecture.html).
+See the [architecture page](https://computer-lab-reservation.onrender.com/architecture), also saved as [docs/architecture.html](docs/architecture.html).
 
 ```mermaid
 flowchart LR
@@ -8,9 +12,9 @@ flowchart LR
         U["👥 Students and lab staff"]
         G["GitHub repository"]
 
-        subgraph R["Render web service (planned)"]
+        subgraph R["Render web service"]
             F["Frontend<br/>HTML, CSS, JavaScript"]
-            B["Backend: Node.js and Express<br/>Role checks (login is temporary)<br/>REST API and business rules<br/>Error handling"]
+            B["Backend: Node.js and Express<br/>Login and role checks<br/>REST API and business rules<br/>Error handling"]
             F -->|JSON requests| B
         end
 
@@ -18,7 +22,7 @@ flowchart LR
         H["Nager.Date API"]
 
         U -->|web browser| F
-        G -.->|deploys, planned| F
+        G -->|deploys| F
         B -->|read and write| D
         B -->|holiday check| H
     end
@@ -26,9 +30,7 @@ flowchart LR
     style S fill:#ffffff,stroke:#94a3b8,color:#0f172a
     style R fill:#f1f5f9,stroke:#64748b,color:#0f172a
     classDef built fill:#dcfce7,stroke:#15803d,color:#14532d
-    classDef planned fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-dasharray:5 5
-    class U,G,F,B built
-    class D,H planned
+    class U,G,F,B,D,H built
 ```
 
 ## Issue reporting features
@@ -131,10 +133,14 @@ Results: docs/test-results-part-b.txt
 | Readability | Short and clear | Clear, across several files |
 | Validation | Non-empty text only | Category, length, status order |
 | Error handling | Bad JSON and unknown IDs | Same, one error format |
-| Security | No login or roles | Role checks; login still temporary |
-| Performance | Not measured | Not measured |
+| Security | No login or roles | Login with hashed passwords, and role checks |
+| Accessibility | Lighthouse 100. Labelled fields | Lighthouse 100. Labelled fields, and the menu marks the current page |
+| Responsiveness | No sideways scrolling at 320px wide. The button stays small on a phone | No sideways scrolling at 320px wide. The button fills the width on a phone |
+| Performance | Lighthouse 99 on mobile, 100 on desktop. 8 KB, because it is one file | Lighthouse 98 on mobile, 100 on desktop. 64 KB, mostly the web font |
 | Tests | 3 of 5 shared checks passed | 5 of 5 passed |
 | Documentation | A few comments | Comments and README |
+
+Accessibility, responsiveness and performance were measured on the report page, on a local computer in December 2026, with Lighthouse 13 and Chrome. The AI version is slightly lighter. Ours is better at validation and security.
 
 ### Screenshots
 | Size | Before (AI slop) | After (ours) |
@@ -288,6 +294,9 @@ Claude helped plan and write the database, sample data, login, logging, tests an
 ## AI usage (Part B)
 
 Claude helped plan and write the reservation and holiday features, their pages, tests and documentation.
+
+## AI usage (page links, architecture page and comparison)
+Claude helped connect the pages, add the computer list to the report page, update the architecture page, and measure and screenshot the two versions for the comparison.
 
 ## Contributors
 | Name | GitHub username | Role |
