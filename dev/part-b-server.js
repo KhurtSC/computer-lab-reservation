@@ -5,6 +5,7 @@ import express from 'express';
 import { app as realApp } from '../src/app.js';
 import { fakeUser } from '../src/middleware/auth.js';
 import { holidayRoutes } from '../src/routes/holidayRoutes.js';
+import { reservationRoutes } from '../src/routes/reservationRoutes.js';
 
 process.env.FAKE_LOGIN = 'true';
 const port = 3001;
@@ -12,6 +13,7 @@ const app = express();
 
 app.use(express.json());
 app.use(fakeUser);
+app.use('/api/reservations', reservationRoutes);
 app.use('/api/holidays', holidayRoutes);
 app.use(realApp); // pages, issues and the 404 answer
 

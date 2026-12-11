@@ -41,11 +41,30 @@ Items 1 to 4 are needed before reservations work on the live site.
 ## 3. Database (Member 1)
 
 - **What I need:**
-  - the `pg` package and one shared pool (tell me the file and export name)
+  - the `pg` package and one shared pool. Below I assume it is `export const pool` in `src/db/pool.js`.
   - `src/db/reservations.sql` run after the `users` and `computers` tables are created
-  - 20 reservations added by `npm run seed`, using the sample list I will export
+  - my 20 sample reservations added by `npm run seed`, after the users and computers. They need students with ids 1 to 20 and computers with ids 1 to 20. Running it twice is safe.
+
+    ```js
+    import { seedReservations } from './seedReservations.js';
+
+    await seedReservations(pool);
+    ```
+
+  - these lines in `src/server.js`, before `app.listen`, so reservations use the database:
+
+    ```js
+    import { pool } from './db/pool.js';
+    import { createPgStore } from './db/reservationStore.pg.js';
+    import { setReservationStore } from './controllers/reservationController.js';
+
+    setReservationStore(createPgStore(pool));
+    ```
+
+    Please keep them out of `src/app.js`: the tests import that file and must not use the real database.
+- **Careful:** `src/server.js` loads `.env` after its imports have run. With `npm start` on your own computer, a pool created in an imported file can miss `DATABASE_URL`.
 - **Why:** reservations are lost on every restart until then.
-- **Meanwhile:** an in-memory store with the same function names.
+- **Meanwhile:** an in-memory store with the same function names. I tested the SQL and the PostgreSQL store on a temporary database, using the table columns assumed in item 4.
 
 ## 4. Tables my foreign keys point to (Member 1)
 
@@ -87,6 +106,14 @@ Items 1 to 4 are needed before reservations work on the live site.
 
 ## 8. Architecture page and diagram (Member 3)
 
-- **What I need:** in `public/architecture.html`, `docs/architecture.html` and the README diagram, change reservations and Nager.Date from "Planned" to "Live" after items 1 and 6 are done.
-- **Why:** the page must describe our real system.
+- **What I need:**
+  - Put back a "Reserving a computer" flow in `public/architecture.html` and `docs/architecture.html`. The December 11 update removed it. The steps are:
+    1. The student submits the form; `reservations.js` calls POST /api/reservations.
+    2. `requireRole` allows only students.
+    3. `validateReservation` checks the computer, date and times.
+    4. `getHolidays` asks Nager.Date (5-second timeout, saved per year). If it is down, the reservation is marked "holiday check unavailable".
+    5. The store refuses an overlapping reservation (409) or saves it (201).
+    6. The page reloads the student's reservations.
+  - There and in the README diagram, change reservations and Nager.Date from "Planned" to "Live" after items 1 and 6 are done.
+- **Why:** the page must describe our real system, and reserving is the main feature.
 - **Meanwhile:** "Planned" is correct for now.
