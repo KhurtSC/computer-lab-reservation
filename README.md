@@ -1,4 +1,87 @@
 # computer-lab-reservation
+Students reserve lab computers and report problems. Lab staff manage both.
+
+Live site: not deployed yet.
+
+## Tech stack
+| Part | Used |
+|---|---|
+| Server | Node.js 24, Express 5, helmet |
+| Database | PostgreSQL on Neon, with the `pg` package |
+| Pages | HTML, CSS and JavaScript, no framework |
+| Tests | `node:test`, built into Node.js |
+| Hosting | Render web service (planned) |
+
+## Install and run
+1. Run `npm install`.
+2. Copy `.env.example` to `.env` and fill it in. The connection string comes from the Neon dashboard.
+3. Run `npm run seed` to create the tables and the sample data.
+4. Run `npm start` and open http://localhost:3000.
+
+| Command | What it does |
+|---|---|
+| `npm start` | Starts the server. `prestart` runs `npm install` first. |
+| `npm run dev` | Starts the server and restarts it when a file changes |
+| `npm run seed` | Creates the tables and adds the sample data. Safe to run again. |
+| `npm test` | Runs the tests. They need no internet, database or `.env`. |
+
+## Environment variables
+| Name | Purpose |
+|---|---|
+| `PORT` | Port of the server, 3000 if empty |
+| `DATABASE_URL` | Neon connection string |
+| `SESSION_SECRET` | Long random text used to hash the login tokens. Changing it logs everyone out. |
+| `SEED_PASSWORD` | Password that `npm run seed` gives to every sample account |
+
+## Database
+| Table | Columns |
+|---|---|
+| `users` | `id`, `full_name`, `username` (unique), `password_hash`, `role` (student or staff), `created_at` |
+| `sessions` | `token_hash`, `user_id` → users, `expires_at` |
+| `computers` | `id`, `name` |
+| `reservations` | `id`, `student_id` → users, `computer_id` → computers, `reservation_date`, `start_time`, `end_time`, `holiday_check_unavailable`, `created_at` |
+| `issues` | `id`, `student_id` → users, `computer_id` → computers, `category`, `description`, `status`, `created_at` |
+
+The SQL is in `src/db/schema.sql`, `src/db/reservations.sql` and `src/db/issues.sql`.
+
+`npm run seed` adds 40 users (20 students and 20 lab staff), 40 computers (2 labs of 20),
+20 reservations and 20 issues. All names are made up.
+
+### Test logins
+| Role | Usernames |
+|---|---|
+| Student | `student01` to `student20` |
+| Lab staff | `staff01` to `staff20` |
+
+They all use the password set in `SEED_PASSWORD`, which is not in this repository.
+
+## Accounts
+Anyone can register as a student. Lab staff accounts come from the seed script.
+Passwords are stored as salted scrypt hashes. A login lasts 8 hours and uses an
+HTTP-only cookie, and the database keeps only a hash of it.
+
+| Method and path | Description | Request body | Sample response | Role |
+|---|---|---|---|---|
+| POST /api/auth/register | Create a student and log in | `{"fullName":"Ana Reyes","username":"ana","password":"..."}` | 201 `{"id":1001,"fullName":"Ana Reyes","username":"ana","role":"student"}` | Anyone |
+| POST /api/auth/login | Log in | `{"username":"ana","password":"..."}` | Same as register, with 200 | Anyone |
+| POST /api/auth/logout | Log out | none | 204 | Anyone |
+| GET /api/auth/me | The logged-in user | none | Same as login | Student, staff |
+| GET /api/computers | List computers | none | `[{"id":1,"name":"Lab 1 - PC 01"}]` | Student, staff |
+
+Errors look like `{"error":"That username is already taken"}`: 400 for invalid input,
+401 for a wrong login or no login, 403 when not allowed, 404 when not found and 409 for a taken username.
+
+## Deployment
+1. In Neon, create a project and copy its connection string into your `.env`.
+2. Run `npm run seed` once from your computer.
+3. In Render, create a web service from this repository with build command `npm install` and start command `npm start`.
+4. In its Environment page, set `DATABASE_URL` and `SESSION_SECRET`. Render sets `PORT` and `NODE_ENV=production` itself.
+5. Open the live URL, log in, reserve a computer and check that a holiday is refused.
+
+Free-tier limits, checked December 11, 2026:
+- **[Render](https://render.com/docs/free):** the site sleeps after 15 minutes without visitors and takes about a minute to wake up. A workspace gets 750 hours a month. Files are lost on every restart, including `logs/requests.log`.
+- **[Neon](https://neon.com/docs/introduction/plans):** 1 GB of storage and 100 compute hours (CU-hours) a month per project. The database sleeps after 5 minutes, so the next request is slower.
+
 ## Architecture
 See [docs/architecture.html](docs/architecture.html).
 
@@ -10,7 +93,7 @@ flowchart LR
 
         subgraph R["Render web service (planned)"]
             F["Frontend<br/>HTML, CSS, JavaScript"]
-            B["Backend: Node.js and Express<br/>Role checks (login is temporary)<br/>REST API and business rules<br/>Error handling"]
+            B["Backend: Node.js and Express<br/>Login and role checks<br/>REST API and business rules<br/>Error handling"]
             F -->|JSON requests| B
         end
 
@@ -47,6 +130,16 @@ reports, move them from Open to In progress to Resolved, delete them and view to
 
 Sample responses are shortened.
 
+## Course topics (foundation and accounts)
+| Topic | File and function |
+|---|---|
+| Modules (import, export) | src/server.js, which connects the stores; src/db/pool.js, `pool` |
+| npm and package.json | package.json, scripts `start`, `prestart`, `dev`, `seed` and `test` |
+| Built-in modules (fs, path) | src/middleware/logger.js, createLogger |
+| Built-in module (crypto) | src/utils/passwords.js, hashPassword and verifyPassword |
+| Middleware | src/middleware/auth.js, loadUser; src/middleware/logger.js, createLogger |
+| Error handling | src/app.js, error handler; src/db/accountStore.pg.js, createUser |
+
 ## Course topics (issue feature)
 | Topic | File and function |
 |---|---|
@@ -65,7 +158,7 @@ Sample responses are shortened.
 | Readability | Short and clear | Clear, across several files |
 | Validation | Non-empty text only | Category, length, status order |
 | Error handling | Bad JSON and unknown IDs | Same, one error format |
-| Security | No login or roles | Role checks; login still temporary |
+| Security | No login or roles | Login, role checks, hashed passwords |
 | Performance | Not measured | Not measured |
 | Tests | 3 of 5 shared checks passed | 5 of 5 passed |
 | Documentation | A few comments | Comments and README |
