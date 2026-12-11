@@ -3,12 +3,13 @@ import { readFile } from 'node:fs/promises';
 import { requireEnv } from '../utils/env.js';
 import { MIN_PASSWORD } from '../services/accountRules.js';
 import { sampleComputers } from './computerStore.js';
-import { pool } from './pool.js';
+import { pool, usesSqlite } from './pool.js';
 import { seedAccounts } from './seedAccounts.js';
 import { seedIssues } from './seedIssues.js';
 import { seedReservations } from './seedReservations.js';
 
-const TABLE_FILES = ['schema.sql', 'reservations.sql', 'issues.sql']; // the order matters
+// For PostgreSQL, in this order. A SQLite file gets its tables when it is opened.
+const TABLE_FILES = usesSqlite ? [] : ['schema.sql', 'reservations.sql', 'issues.sql'];
 
 async function seedComputers() {
   for (const { id, name } of sampleComputers) {
@@ -34,7 +35,7 @@ try {
   await seedIssues(pool);
 
   for (const table of ['users', 'computers', 'reservations', 'issues']) {
-    const { rows } = await pool.query(`SELECT count(*)::int AS total FROM ${table}`);
+    const { rows } = await pool.query(`SELECT count(*) AS total FROM ${table}`);
     console.log(`${table}: ${rows[0].total}`);
   }
 } catch (error) {

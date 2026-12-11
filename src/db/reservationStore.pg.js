@@ -48,7 +48,7 @@ const toValues = (data) => [
 export function createPgStore(pool) {
   async function listReservations(studentId = null) {
     const { rows } = await pool.query(
-      `${SELECT} WHERE $1::int IS NULL OR r.student_id = $1 ORDER BY r.id DESC`,
+      `${SELECT} WHERE CAST($1 AS int) IS NULL OR r.student_id = $1 ORDER BY r.id DESC`,
       [studentId]
     );
     return rows;

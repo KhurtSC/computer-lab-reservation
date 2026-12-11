@@ -7,14 +7,14 @@ Live site: not deployed yet.
 | Part | Used |
 |---|---|
 | Server | Node.js 24, Express 5, helmet |
-| Database | PostgreSQL on Neon, with the `pg` package |
+| Database | SQLite file for local use (built into Node.js); PostgreSQL on Neon for the live site, with the `pg` package |
 | Pages | HTML, CSS and JavaScript, no framework |
 | Tests | `node:test`, built into Node.js |
 | Hosting | Render web service (planned) |
 
 ## Install and run
 1. Run `npm install`.
-2. Copy `.env.example` to `.env` and fill it in. The connection string comes from the Neon dashboard.
+2. Copy `.env.example` to `.env` and fill it in. The SQLite database needs no setup.
 3. Run `npm run seed` to create the tables and the sample data.
 4. Run `npm start` and open http://localhost:3000.
 
@@ -29,7 +29,7 @@ Live site: not deployed yet.
 | Name | Purpose |
 |---|---|
 | `PORT` | Port of the server, 3000 if empty |
-| `DATABASE_URL` | Neon connection string |
+| `DATABASE_URL` | `sqlite:data/lab.db` for a local file, or the Neon connection string |
 | `SESSION_SECRET` | Long random text used to hash the login tokens. Changing it logs everyone out. |
 | `SEED_PASSWORD` | Password that `npm run seed` gives to every sample account |
 
@@ -42,7 +42,8 @@ Live site: not deployed yet.
 | `reservations` | `id`, `student_id` → users, `computer_id` → computers, `reservation_date`, `start_time`, `end_time`, `holiday_check_unavailable`, `created_at` |
 | `issues` | `id`, `student_id` → users, `computer_id` → computers, `category`, `description`, `status`, `created_at` |
 
-The SQL is in `src/db/schema.sql`, `src/db/reservations.sql` and `src/db/issues.sql`.
+The PostgreSQL tables are in `src/db/schema.sql`, `src/db/reservations.sql` and `src/db/issues.sql`.
+The same tables for SQLite are in `src/db/sqlite.sql`.
 
 `npm run seed` adds 40 users (20 students and 20 lab staff), 40 computers (2 labs of 20),
 20 reservations and 20 issues. All names are made up.
@@ -72,7 +73,7 @@ Errors look like `{"error":"That username is already taken"}`: 400 for invalid i
 401 for a wrong login or no login, 403 when not allowed, 404 when not found and 409 for a taken username.
 
 ## Deployment
-1. In Neon, create a project and copy its connection string into your `.env`.
+1. In Neon, create a project and set its connection string as `DATABASE_URL` in your `.env`. Do not use SQLite on Render: its free plan deletes local files on every restart.
 2. Run `npm run seed` once from your computer.
 3. In Render, create a web service from this repository with build command `npm install` and start command `npm start`.
 4. In its Environment page, set `DATABASE_URL` and `SESSION_SECRET`. Render sets `PORT` and `NODE_ENV=production` itself.

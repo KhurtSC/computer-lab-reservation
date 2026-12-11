@@ -3,1093 +3,1155 @@ TAP version 13
     # Subtest: returns a clean copy
     ok 1 - returns a clean copy
       ---
-      duration_ms: 5.318
+      duration_ms: 4.2268
       type: 'test'
       ...
     # Subtest: always creates a student, whatever role is sent
     ok 2 - always creates a student, whatever role is sent
       ---
-      duration_ms: 0.4543
+      duration_ms: 0.2996
       type: 'test'
       ...
     # Subtest: rejects missing or wrong input
     ok 3 - rejects missing or wrong input
       ---
-      duration_ms: 0.9463
+      duration_ms: 0.7429
       type: 'test'
       ...
     # Subtest: accepts 8 and 100 character passwords but not 7 or 101
     ok 4 - accepts 8 and 100 character passwords but not 7 or 101
       ---
-      duration_ms: 0.3941
+      duration_ms: 0.2661
       type: 'test'
       ...
     # Subtest: accepts 3 and 30 character usernames but not 2 or 31
     ok 5 - accepts 3 and 30 character usernames but not 2 or 31
       ---
-      duration_ms: 0.3416
+      duration_ms: 0.4686
       type: 'test'
       ...
     1..5
 ok 1 - validateRegistration
   ---
-  duration_ms: 9.6582
+  duration_ms: 8.0459
   type: 'suite'
   ...
 # Subtest: validateLogin
     # Subtest: puts the username in lowercase and keeps the password as it is
     ok 1 - puts the username in lowercase and keeps the password as it is
       ---
-      duration_ms: 0.3681
+      duration_ms: 0.3178
       type: 'test'
       ...
     # Subtest: rejects a missing password
     ok 2 - rejects a missing password
       ---
-      duration_ms: 0.3912
+      duration_ms: 0.3131
       type: 'test'
       ...
     # Subtest: rejects a username of only spaces
     ok 3 - rejects a username of only spaces
       ---
-      duration_ms: 0.3198
+      duration_ms: 0.2773
       type: 'test'
       ...
     1..3
 ok 2 - validateLogin
   ---
-  duration_ms: 1.5663
+  duration_ms: 1.2907
   type: 'suite'
   ...
 # Subtest: register
     # Subtest: saves a hash instead of the password
     ok 1 - saves a hash instead of the password
       ---
-      duration_ms: 4.704
+      duration_ms: 1.3834
       type: 'test'
       ...
     # Subtest: rejects a taken username, even in capital letters
     ok 2 - rejects a taken username, even in capital letters
       ---
-      duration_ms: 76.9761
+      duration_ms: 55.7474
       type: 'test'
       ...
     1..2
 ok 3 - register
   ---
-  duration_ms: 85.0589
+  duration_ms: 59.9165
   type: 'suite'
   ...
 # Subtest: checkLogin
     # Subtest: returns the user for the right password
     ok 1 - returns the user for the right password
       ---
-      duration_ms: 72.0799
+      duration_ms: 54.0589
       type: 'test'
       ...
     # Subtest: a wrong password and an unknown username give the same error
     ok 2 - a wrong password and an unknown username give the same error
       ---
-      duration_ms: 70.9041
+      duration_ms: 52.4799
       type: 'test'
       ...
     1..2
 ok 4 - checkLogin
   ---
-  duration_ms: 143.8526
+  duration_ms: 107.6153
   type: 'suite'
   ...
 # Subtest: sessions
     # Subtest: the token finds its user until the session ends
     ok 1 - the token finds its user until the session ends
       ---
-      duration_ms: 6.1371
+      duration_ms: 3.4872
       type: 'test'
       ...
     # Subtest: an unknown token finds nobody
     ok 2 - an unknown token finds nobody
       ---
-      duration_ms: 0.3487
+      duration_ms: 0.4411
       type: 'test'
       ...
     # Subtest: a session works just before 8 hours but not at 8 hours
     ok 3 - a session works just before 8 hours but not at 8 hours
       ---
-      duration_ms: 0.7852
+      duration_ms: 0.988
       type: 'test'
       ...
     1..3
 ok 5 - sessions
   ---
-  duration_ms: 7.8411
+  duration_ms: 6.6552
   type: 'suite'
   ...
 # Subtest: serves the home page
 ok 6 - serves the home page
   ---
-  duration_ms: 166.4803
+  duration_ms: 129.5917
   type: 'test'
   ...
 # Subtest: returns a JSON 404 for an unknown route
 ok 7 - returns a JSON 404 for an unknown route
   ---
-  duration_ms: 22.6595
+  duration_ms: 16.842
   type: 'test'
   ...
 # Subtest: serves the compare page
 ok 8 - serves the compare page
   ---
-  duration_ms: 18.62
+  duration_ms: 10.4456
   type: 'test'
   ...
 # Subtest: serves the architecture page
 ok 9 - serves the architecture page
   ---
-  duration_ms: 6.4846
+  duration_ms: 6.3329
   type: 'test'
   ...
 # Subtest: a new student is created, logged in and can log out
 ok 10 - a new student is created, logged in and can log out
   ---
-  duration_ms: 266.7466
+  duration_ms: 240.5039
   type: 'test'
   ...
 # Subtest: POST /api/auth/register
     # Subtest: bad input returns 400
     ok 1 - bad input returns 400
       ---
-      duration_ms: 8.1293
+      duration_ms: 14.5358
       type: 'test'
       ...
     # Subtest: a taken username returns 409
     ok 2 - a taken username returns 409
       ---
-      duration_ms: 78.2172
+      duration_ms: 65.6174
       type: 'test'
       ...
     1..2
 ok 11 - POST /api/auth/register
   ---
-  duration_ms: 87.6328
+  duration_ms: 80.9631
   type: 'suite'
   ...
 # Subtest: POST /api/auth/login
     # Subtest: the right password returns the user and a protected cookie
     ok 1 - the right password returns the user and a protected cookie
       ---
-      duration_ms: 59.5984
+      duration_ms: 41.8576
       type: 'test'
       ...
     # Subtest: a wrong password returns 401 and no cookie
     ok 2 - a wrong password returns 401 and no cookie
       ---
-      duration_ms: 63.907
+      duration_ms: 42.7146
       type: 'test'
       ...
     # Subtest: missing fields and a missing body return 400
     ok 3 - missing fields and a missing body return 400
       ---
-      duration_ms: 8.8822
+      duration_ms: 19.5626
       type: 'test'
       ...
     1..3
 ok 12 - POST /api/auth/login
   ---
-  duration_ms: 133.1436
+  duration_ms: 104.7109
   type: 'suite'
   ...
 # Subtest: logging out without a login still returns 204
 ok 13 - logging out without a login still returns 204
   ---
-  duration_ms: 3.5623
+  duration_ms: 5.0908
   type: 'test'
   ...
 # Subtest: a student session cannot use a staff endpoint
 ok 14 - a student session cannot use a staff endpoint
   ---
-  duration_ms: 47.4766
+  duration_ms: 39.446
   type: 'test'
   ...
 # Subtest: login headers do nothing when FAKE_LOGIN is off
 ok 15 - login headers do nothing when FAKE_LOGIN is off
   ---
-  duration_ms: 3.9522
+  duration_ms: 15.9123
   type: 'test'
   ...
 # Subtest: GET /api/computers
     # Subtest: a logged-in user gets the computers
     ok 1 - a logged-in user gets the computers
       ---
-      duration_ms: 49.8479
+      duration_ms: 48.0768
       type: 'test'
       ...
     # Subtest: no login returns 401
     ok 2 - no login returns 401
       ---
-      duration_ms: 4.4466
+      duration_ms: 16.6844
       type: 'test'
       ...
     # Subtest: a path below it returns 404
     ok 3 - a path below it returns 404
       ---
-      duration_ms: 8.9455
+      duration_ms: 2.8289
       type: 'test'
       ...
     1..3
 ok 16 - GET /api/computers
   ---
-  duration_ms: 63.8933
+  duration_ms: 68.1011
   type: 'suite'
   ...
 # Subtest: account store
     # Subtest: returns the new user
     ok 1 - returns the new user
       ---
-      duration_ms: 5.1399
+      duration_ms: 5.0432
       type: 'test'
       ...
     # Subtest: a taken username becomes a 409, other errors stay the same
     ok 2 - a taken username becomes a 409, other errors stay the same
       ---
-      duration_ms: 1.8098
+      duration_ms: 1.6673
       type: 'test'
       ...
     # Subtest: sends user input separately from the SQL
     ok 3 - sends user input separately from the SQL
       ---
-      duration_ms: 0.6205
+      duration_ms: 0.6345
       type: 'test'
       ...
     1..3
 ok 17 - account store
   ---
-  duration_ms: 11.9022
+  duration_ms: 10.7967
   type: 'suite'
   ...
 # Subtest: computer store
     # Subtest: returns the rows
     ok 1 - returns the rows
       ---
-      duration_ms: 0.3839
+      duration_ms: 0.4178
       type: 'test'
       ...
     # Subtest: rejects when the database is down
     ok 2 - rejects when the database is down
       ---
-      duration_ms: 0.2854
+      duration_ms: 0.3269
       type: 'test'
       ...
     1..2
 ok 18 - computer store
   ---
-  duration_ms: 0.9766
+  duration_ms: 1.132
   type: 'suite'
   ...
 # Subtest: issue store
     # Subtest: returns the new issue
     ok 1 - returns the new issue
       ---
-      duration_ms: 0.4849
+      duration_ms: 0.48
       type: 'test'
       ...
     # Subtest: an unknown computer becomes a 400, other errors stay the same
     ok 2 - an unknown computer becomes a 400, other errors stay the same
       ---
-      duration_ms: 0.4771
+      duration_ms: 0.5253
       type: 'test'
       ...
     1..2
 ok 19 - issue store
   ---
-  duration_ms: 1.2803
+  duration_ms: 1.2938
   type: 'suite'
   ...
 # Subtest: sample data
     # Subtest: has 20 students with ids 1 to 20, then 20 staff
     ok 1 - has 20 students with ids 1 to 20, then 20 staff
       ---
-      duration_ms: 0.6974
+      duration_ms: 0.4579
       type: 'test'
       ...
     # Subtest: has 20 issues that follow the issue rules
     ok 2 - has 20 issues that follow the issue rules
       ---
-      duration_ms: 0.4716
+      duration_ms: 0.3704
       type: 'test'
       ...
     # Subtest: saves every row, and never a plain password
     ok 3 - saves every row, and never a plain password
       ---
-      duration_ms: 1737.0784
+      duration_ms: 1433.1952
       type: 'test'
       ...
     # Subtest: rejects when the database is down
     ok 4 - rejects when the database is down
       ---
-      duration_ms: 0.3301
+      duration_ms: 0.3081
       type: 'test'
       ...
     1..4
 ok 20 - sample data
   ---
-  duration_ms: 1739.0184
+  duration_ms: 1434.7064
   type: 'suite'
   ...
 # Subtest: a logged-in user gets the holidays
 ok 21 - a logged-in user gets the holidays
   ---
-  duration_ms: 168.0171
+  duration_ms: 146.4057
   type: 'test'
   ...
 # Subtest: a bad or missing year returns 400
 ok 22 - a bad or missing year returns 400
   ---
-  duration_ms: 42.9886
+  duration_ms: 36.8791
   type: 'test'
   ...
 # Subtest: no login returns 401
 ok 23 - no login returns 401
   ---
-  duration_ms: 5.7084
+  duration_ms: 6.4994
   type: 'test'
   ...
 # Subtest: when the holiday API is down, returns 503 with a friendly message
 ok 24 - when the holiday API is down, returns 503 with a friendly message
   ---
-  duration_ms: 5.8907
+  duration_ms: 6.6034
   type: 'test'
   ...
 # Subtest: getHolidays
     # Subtest: resolves with the date and name of each holiday
     ok 1 - resolves with the date and name of each holiday
       ---
-      duration_ms: 105.281
+      duration_ms: 49.8864
       type: 'test'
       ...
     # Subtest: leaves out days that are not nationwide public holidays
     ok 2 - leaves out days that are not nationwide public holidays
       ---
-      duration_ms: 1.6756
+      duration_ms: 3.1799
       type: 'test'
       ...
     # Subtest: calls the API once per year, then uses the cache
     ok 3 - calls the API once per year, then uses the cache
       ---
-      duration_ms: 1.9465
+      duration_ms: 4.3481
       type: 'test'
       ...
     # Subtest: gives the request 5 seconds, and rejects with 503 on a timeout
     ok 4 - gives the request 5 seconds, and rejects with 503 on a timeout
       ---
-      duration_ms: 7.084
+      duration_ms: 2.5258
       type: 'test'
       ...
     # Subtest: rejects with 503 on a rate limit, a server error or a strange answer
     ok 5 - rejects with 503 on a rate limit, a server error or a strange answer
       ---
-      duration_ms: 2.1517
+      duration_ms: 2.0717
       type: 'test'
       ...
     # Subtest: does not cache a failure, so the next call tries again
     ok 6 - does not cache a failure, so the next call tries again
       ---
-      duration_ms: 1.6567
+      duration_ms: 1.4751
       type: 'test'
       ...
     # Subtest: rejects a bad year with 400 without calling the API
     ok 7 - rejects a bad year with 400 without calling the API
       ---
-      duration_ms: 1.3122
+      duration_ms: 0.8068
       type: 'test'
       ...
     # Subtest: rejects with 400 when the API does not support the year
     ok 8 - rejects with 400 when the API does not support the year
       ---
-      duration_ms: 2.8864
+      duration_ms: 3.0039
       type: 'test'
       ...
     1..8
 ok 25 - getHolidays
   ---
-  duration_ms: 133.8207
+  duration_ms: 69.7076
   type: 'suite'
   ...
 # New hardware issue on computer 3
 # Subtest: a student creates an issue
 ok 26 - a student creates an issue
   ---
-  duration_ms: 222.4342
+  duration_ms: 154.0403
   type: 'test'
   ...
 # Subtest: bad input returns 400
 ok 27 - bad input returns 400
   ---
-  duration_ms: 21.4346
+  duration_ms: 27.0679
   type: 'test'
   ...
 # Subtest: a missing issue returns 404
 ok 28 - a missing issue returns 404
   ---
-  duration_ms: 9.8087
+  duration_ms: 9.5587
   type: 'test'
   ...
 # Subtest: no login returns 401
 ok 29 - no login returns 401
   ---
-  duration_ms: 5.254
+  duration_ms: 6.4049
   type: 'test'
   ...
 # Subtest: another student cannot view the issue
 ok 30 - another student cannot view the issue
   ---
-  duration_ms: 5.2557
+  duration_ms: 5.5842
   type: 'test'
   ...
 # Subtest: staff update, count and delete
 ok 31 - staff update, count and delete
   ---
-  duration_ms: 17.522
+  duration_ms: 27.6434
   type: 'test'
   ...
 # Subtest: validateIssue
     # Subtest: accepts a good report
     ok 1 - accepts a good report
       ---
-      duration_ms: 1.2973
+      duration_ms: 1.1727
       type: 'test'
       ...
     # Subtest: rejects an unknown category
     ok 2 - rejects an unknown category
       ---
-      duration_ms: 0.8297
+      duration_ms: 0.7683
       type: 'test'
       ...
     # Subtest: accepts 500 characters but not 501
     ok 3 - accepts 500 characters but not 501
       ---
-      duration_ms: 0.4464
+      duration_ms: 0.2616
       type: 'test'
       ...
     1..3
 ok 32 - validateIssue
   ---
-  duration_ms: 5.6551
+  duration_ms: 5.3043
   type: 'suite'
   ...
 # Subtest: checkStatusChange
     # Subtest: moves from Open to In progress
     ok 1 - moves from Open to In progress
       ---
-      duration_ms: 0.355
+      duration_ms: 0.2612
       type: 'test'
       ...
     # Subtest: rejects skipping a step
     ok 2 - rejects skipping a step
       ---
-      duration_ms: 0.2452
+      duration_ms: 0.2009
       type: 'test'
       ...
     # Subtest: rejects moving past Resolved
     ok 3 - rejects moving past Resolved
       ---
-      duration_ms: 0.2045
+      duration_ms: 0.1451
       type: 'test'
       ...
     1..3
 ok 33 - checkStatusChange
   ---
-  duration_ms: 1.2385
+  duration_ms: 0.9306
   type: 'suite'
   ...
 # Subtest: countByStatus
     # Subtest: counts each status
     ok 1 - counts each status
       ---
-      duration_ms: 1.5063
+      duration_ms: 1.3745
       type: 'test'
       ...
     # Subtest: rejects a missing list
     ok 2 - rejects a missing list
       ---
-      duration_ms: 0.4256
+      duration_ms: 0.3621
       type: 'test'
       ...
     # Subtest: returns zeros for an empty list
     ok 3 - returns zeros for an empty list
       ---
-      duration_ms: 0.263
+      duration_ms: 0.2041
       type: 'test'
       ...
     1..3
 ok 34 - countByStatus
   ---
-  duration_ms: 2.6588
+  duration_ms: 2.3687
   type: 'suite'
   ...
 # Subtest: formatLine
     # Subtest: has the time, method, path, status and duration
     ok 1 - has the time, method, path, status and duration
       ---
-      duration_ms: 15.1837
+      duration_ms: 3.8535
       type: 'test'
       ...
     # Subtest: leaves out the query string
     ok 2 - leaves out the query string
       ---
-      duration_ms: 4.8261
+      duration_ms: 0.4271
       type: 'test'
       ...
     # Subtest: throws without a url
     ok 3 - throws without a url
       ---
-      duration_ms: 7.1577
+      duration_ms: 0.7804
       type: 'test'
       ...
     1..3
 ok 35 - formatLine
   ---
-  duration_ms: 29.7064
+  duration_ms: 7.5747
   type: 'suite'
   ...
 # Subtest: createLogger
     # Subtest: creates the folder, calls next and writes a line
     ok 1 - creates the folder, calls next and writes a line
       ---
-      duration_ms: 29.5313
+      duration_ms: 17.6521
       type: 'test'
       ...
     # Subtest: a log that cannot be written does not stop the request
     ok 2 - a log that cannot be written does not stop the request
       ---
-      duration_ms: 23.8971
+      duration_ms: 22.781
       type: 'test'
       ...
     1..2
 ok 36 - createLogger
   ---
-  duration_ms: 54.113
+  duration_ms: 41.155
   type: 'suite'
   ...
 # Subtest: hashPassword
     # Subtest: returns a salt and a hash, not the password
     ok 1 - returns a salt and a hash, not the password
       ---
-      duration_ms: 107.2533
+      duration_ms: 65.4507
       type: 'test'
       ...
     # Subtest: rejects a missing password
     ok 2 - rejects a missing password
       ---
-      duration_ms: 1.4508
+      duration_ms: 5.1031
       type: 'test'
       ...
     # Subtest: the same password gets a different hash each time
     ok 3 - the same password gets a different hash each time
       ---
-      duration_ms: 124.8642
+      duration_ms: 107.3119
       type: 'test'
       ...
     1..3
 ok 37 - hashPassword
   ---
-  duration_ms: 245.517
+  duration_ms: 181.6338
   type: 'suite'
   ...
 # Subtest: verifyPassword
     # Subtest: accepts the right password
     ok 1 - accepts the right password
       ---
-      duration_ms: 164.199
+      duration_ms: 125.5843
       type: 'test'
       ...
     # Subtest: refuses a wrong password
     ok 2 - refuses a wrong password
       ---
-      duration_ms: 130.0295
+      duration_ms: 113.8219
       type: 'test'
       ...
     # Subtest: one different letter case is enough to refuse
     ok 3 - one different letter case is enough to refuse
       ---
-      duration_ms: 108.9205
+      duration_ms: 82.0405
       type: 'test'
       ...
     # Subtest: rejects a missing password
     ok 4 - rejects a missing password
       ---
-      duration_ms: 52.1257
+      duration_ms: 37.6155
       type: 'test'
       ...
     1..4
 ok 38 - verifyPassword
   ---
-  duration_ms: 457.57
+  duration_ms: 360.399
   type: 'suite'
   ...
 # Subtest: POST /api/reservations
     # Subtest: a student reserves a computer
     ok 1 - a student reserves a computer
       ---
-      duration_ms: 145.331
+      duration_ms: 143.2418
       type: 'test'
       ...
     # Subtest: bad input returns 400
     ok 2 - bad input returns 400
       ---
-      duration_ms: 19.7573
+      duration_ms: 16.8911
       type: 'test'
       ...
     # Subtest: a missing body returns 400
     ok 3 - a missing body returns 400
       ---
-      duration_ms: 8.4703
+      duration_ms: 6.6739
       type: 'test'
       ...
     # Subtest: a holiday returns 400
     ok 4 - a holiday returns 400
       ---
-      duration_ms: 7.5603
+      duration_ms: 6.6045
       type: 'test'
       ...
     # Subtest: a taken computer returns 409, but the next hour is free
     ok 5 - a taken computer returns 409, but the next hour is free
       ---
-      duration_ms: 21.1348
+      duration_ms: 16.0638
       type: 'test'
       ...
     # Subtest: two students at the same moment: only one gets the computer
     ok 6 - two students at the same moment: only one gets the computer
       ---
-      duration_ms: 15.9059
+      duration_ms: 10.913
       type: 'test'
       ...
     # Subtest: when the holiday API is down, the reservation is saved and marked
     ok 7 - when the holiday API is down, the reservation is saved and marked
       ---
-      duration_ms: 6.2605
+      duration_ms: 13.457
       type: 'test'
       ...
     # Subtest: staff cannot reserve
     ok 8 - staff cannot reserve
       ---
-      duration_ms: 8.107
+      duration_ms: 14.0232
       type: 'test'
       ...
     1..8
 ok 39 - POST /api/reservations
   ---
-  duration_ms: 238.8389
+  duration_ms: 232.7781
   type: 'suite'
   ...
 # Subtest: GET /api/reservations
     # Subtest: students see their own, staff see all with the newest first
     ok 1 - students see their own, staff see all with the newest first
       ---
-      duration_ms: 18.4252
+      duration_ms: 19.3302
       type: 'test'
       ...
     # Subtest: only the owner and staff can view one
     ok 2 - only the owner and staff can view one
       ---
-      duration_ms: 13.794
+      duration_ms: 25.8442
       type: 'test'
       ...
     # Subtest: an unknown id returns 404
     ok 3 - an unknown id returns 404
       ---
-      duration_ms: 16.801
+      duration_ms: 34.2019
       type: 'test'
       ...
     # Subtest: no login returns 401
     ok 4 - no login returns 401
       ---
-      duration_ms: 4.2968
+      duration_ms: 2.152
       type: 'test'
       ...
     1..4
 ok 40 - GET /api/reservations
   ---
-  duration_ms: 53.9941
+  duration_ms: 81.9138
   type: 'suite'
   ...
 # Subtest: PUT /api/reservations/:id
     # Subtest: the owner moves a reservation, even over its own old time
     ok 1 - the owner moves a reservation, even over its own old time
       ---
-      duration_ms: 8.4216
+      duration_ms: 16.4737
       type: 'test'
       ...
     # Subtest: every rule is checked again
     ok 2 - every rule is checked again
       ---
-      duration_ms: 34.4251
+      duration_ms: 27.2645
       type: 'test'
       ...
     # Subtest: others and staff get 403, an unknown id gets 404
     ok 3 - others and staff get 403, an unknown id gets 404
       ---
-      duration_ms: 43.1815
+      duration_ms: 45.5715
       type: 'test'
       ...
     1..3
 ok 41 - PUT /api/reservations/:id
   ---
-  duration_ms: 86.5115
+  duration_ms: 89.7153
   type: 'suite'
   ...
 # Subtest: DELETE /api/reservations/:id
     # Subtest: the owner and staff can delete, others cannot
     ok 1 - the owner and staff can delete, others cannot
       ---
-      duration_ms: 31.1568
+      duration_ms: 45.1774
       type: 'test'
       ...
     1..1
 ok 42 - DELETE /api/reservations/:id
   ---
-  duration_ms: 31.5721
+  duration_ms: 45.6333
   type: 'suite'
   ...
 # Subtest: validateReservation
     # Subtest: accepts a good reservation and returns only the known fields
     ok 1 - accepts a good reservation and returns only the known fields
       ---
-      duration_ms: 101.3716
+      duration_ms: 36.5457
       type: 'test'
       ...
     # Subtest: rejects a missing body
     ok 2 - rejects a missing body
       ---
-      duration_ms: 1.2622
+      duration_ms: 0.8148
       type: 'test'
       ...
     # Subtest: computer number must be a whole number from 1
     ok 3 - computer number must be a whole number from 1
       ---
-      duration_ms: 1.0605
+      duration_ms: 1.0184
       type: 'test'
       ...
     # Subtest: rejects a date or time that is not real
     ok 4 - rejects a date or time that is not real
       ---
-      duration_ms: 0.4798
+      duration_ms: 0.4564
       type: 'test'
       ...
     # Subtest: end must be after start
     ok 5 - end must be after start
       ---
-      duration_ms: 0.7669
+      duration_ms: 0.8956
       type: 'test'
       ...
     # Subtest: opens at exactly 07:00
     ok 6 - opens at exactly 07:00
       ---
-      duration_ms: 0.7246
+      duration_ms: 0.7977
       type: 'test'
       ...
     # Subtest: closes at exactly 19:00
     ok 7 - closes at exactly 19:00
       ---
-      duration_ms: 0.7196
+      duration_ms: 1.3341
       type: 'test'
       ...
     # Subtest: accepts 2 hours but not 2 hours and 1 minute
     ok 8 - accepts 2 hours but not 2 hours and 1 minute
       ---
-      duration_ms: 0.6702
+      duration_ms: 2.1657
       type: 'test'
       ...
     # Subtest: accepts today but not yesterday
     ok 9 - accepts today but not yesterday
       ---
-      duration_ms: 1.0573
+      duration_ms: 1.0459
       type: 'test'
       ...
     # Subtest: today, the start time must not have passed in Manila
     ok 10 - today, the start time must not have passed in Manila
       ---
-      duration_ms: 1.4006
+      duration_ms: 1.0209
       type: 'test'
       ...
     # Subtest: "today" is the Manila date when it is still yesterday in UTC
     ok 11 - "today" is the Manila date when it is still yesterday in UTC
       ---
-      duration_ms: 1.0857
+      duration_ms: 0.8423
       type: 'test'
       ...
     # Subtest: validation errors use status 400
     ok 12 - validation errors use status 400
       ---
-      duration_ms: 0.3787
+      duration_ms: 0.3194
       type: 'test'
       ...
     1..12
 ok 43 - validateReservation
   ---
-  duration_ms: 113.6721
+  duration_ms: 50.5094
   type: 'suite'
   ...
 # Subtest: checkHoliday
     # Subtest: accepts a normal day
     ok 1 - accepts a normal day
       ---
-      duration_ms: 1.6718
+      duration_ms: 2.1362
       type: 'test'
       ...
     # Subtest: rejects a holiday and names it
     ok 2 - rejects a holiday and names it
       ---
-      duration_ms: 0.349
+      duration_ms: 0.272
       type: 'test'
       ...
     # Subtest: accepts the day after a holiday, and any day when the list is empty
     ok 3 - accepts the day after a holiday, and any day when the list is empty
       ---
-      duration_ms: 0.2609
+      duration_ms: 0.2149
       type: 'test'
       ...
     1..3
 ok 44 - checkHoliday
   ---
-  duration_ms: 2.641
+  duration_ms: 3.2279
   type: 'suite'
   ...
 # Subtest: checkConflicts
     # Subtest: accepts another student on another computer at the same time
     ok 1 - accepts another student on another computer at the same time
       ---
-      duration_ms: 0.3711
+      duration_ms: 0.3891
       type: 'test'
       ...
     # Subtest: rejects a computer that is already reserved
     ok 2 - rejects a computer that is already reserved
       ---
-      duration_ms: 0.2708
+      duration_ms: 0.2674
       type: 'test'
       ...
     # Subtest: rejects a student who is already booked on another computer
     ok 3 - rejects a student who is already booked on another computer
       ---
-      duration_ms: 0.1547
+      duration_ms: 0.1809
       type: 'test'
       ...
     # Subtest: accepts back-to-back reservations
     ok 4 - accepts back-to-back reservations
       ---
-      duration_ms: 0.1048
+      duration_ms: 0.1682
       type: 'test'
       ...
     # Subtest: editing ignores the reservation itself, but not the others
     ok 5 - editing ignores the reservation itself, but not the others
       ---
-      duration_ms: 0.217
+      duration_ms: 0.2299
       type: 'test'
       ...
     1..5
 ok 45 - checkConflicts
   ---
-  duration_ms: 1.371
+  duration_ms: 1.5132
   type: 'suite'
   ...
 # Subtest: createPgStore
     # Subtest: resolves with the saved reservation
     ok 1 - resolves with the saved reservation
       ---
-      duration_ms: 2.4816
+      duration_ms: 2.6563
       type: 'test'
       ...
     # Subtest: resolves with undefined when there is no such reservation
     ok 2 - resolves with undefined when there is no such reservation
       ---
-      duration_ms: 0.283
+      duration_ms: 0.3379
       type: 'test'
       ...
     # Subtest: an overlap (23P01) rejects with 409 when creating and editing
     ok 3 - an overlap (23P01) rejects with 409 when creating and editing
       ---
-      duration_ms: 1.198
+      duration_ms: 1.26
       type: 'test'
       ...
     # Subtest: an unknown computer (23503) rejects with 400
     ok 4 - an unknown computer (23503) rejects with 400
       ---
-      duration_ms: 4.5881
+      duration_ms: 0.3547
       type: 'test'
       ...
     # Subtest: any other database error is passed on unchanged
     ok 5 - any other database error is passed on unchanged
       ---
-      duration_ms: 0.3859
+      duration_ms: 0.3174
       type: 'test'
       ...
     1..5
 ok 46 - createPgStore
   ---
-  duration_ms: 10.7692
+  duration_ms: 6.7665
   type: 'suite'
   ...
 # Subtest: sampleReservations
     # Subtest: has 20 reservations that follow our own rules
     ok 1 - has 20 reservations that follow our own rules
       ---
-      duration_ms: 97.8538
+      duration_ms: 36.1204
       type: 'test'
       ...
     # Subtest: seedReservations resolves after adding each one
     ok 2 - seedReservations resolves after adding each one
       ---
-      duration_ms: 0.8264
+      duration_ms: 0.838
       type: 'test'
       ...
     # Subtest: seedReservations rejects when the database fails
     ok 3 - seedReservations rejects when the database fails
       ---
-      duration_ms: 0.4223
+      duration_ms: 0.3969
       type: 'test'
       ...
     1..3
 ok 47 - sampleReservations
   ---
-  duration_ms: 99.7861
+  duration_ms: 37.907
   type: 'suite'
+  ...
+# Subtest: seeding again adds nothing
+ok 48 - seeding again adds nothing
+  ---
+  duration_ms: 1047.7121
+  type: 'test'
+  ...
+# Subtest: accounts
+    # Subtest: new accounts start at id 1001 and usernames are unique
+    ok 1 - new accounts start at id 1001 and usernames are unique
+      ---
+      duration_ms: 1.2517
+      type: 'test'
+      ...
+    # Subtest: a session finds its user until it expires
+    ok 2 - a session finds its user until it expires
+      ---
+      duration_ms: 1.7349
+      type: 'test'
+      ...
+    1..2
+ok 49 - accounts
+  ---
+  duration_ms: 3.5326
+  type: 'suite'
+  ...
+# Subtest: reservations
+    # Subtest: saves one with the names, text dates and a real boolean
+    ok 1 - saves one with the names, text dates and a real boolean
+      ---
+      duration_ms: 1.1554
+      type: 'test'
+      ...
+    # Subtest: refuses an overlap, but back-to-back is fine
+    ok 2 - refuses an overlap, but back-to-back is fine
+      ---
+      duration_ms: 0.9275
+      type: 'test'
+      ...
+    # Subtest: an unknown computer returns 400
+    ok 3 - an unknown computer returns 400
+      ---
+      duration_ms: 0.7675
+      type: 'test'
+      ...
+    1..3
+ok 50 - reservations
+  ---
+  duration_ms: 3.2821
+  type: 'suite'
+  ...
+# Subtest: an issue can be created, updated and deleted
+ok 51 - an issue can be created, updated and deleted
+  ---
+  duration_ms: 1.1626
+  type: 'test'
+  ...
+# Subtest: a mistake in the SQL is not hidden
+ok 52 - a mistake in the SQL is not hidden
+  ---
+  duration_ms: 0.3518
+  type: 'test'
   ...
 # Subtest: manilaNow
     # Subtest: is 8 hours ahead of UTC
     ok 1 - is 8 hours ahead of UTC
       ---
-      duration_ms: 86.0041
+      duration_ms: 32.8745
       type: 'test'
       ...
     # Subtest: does not return the UTC date when Manila is already on the next day
     ok 2 - does not return the UTC date when Manila is already on the next day
       ---
-      duration_ms: 0.7056
+      duration_ms: 0.8147
       type: 'test'
       ...
     # Subtest: changes to the next day at midnight in Manila, not in UTC
     ok 3 - changes to the next day at midnight in Manila, not in UTC
       ---
-      duration_ms: 0.7817
+      duration_ms: 0.7455
       type: 'test'
       ...
     1..3
-ok 48 - manilaNow
+ok 53 - manilaNow
   ---
-  duration_ms: 89.2868
+  duration_ms: 37.0387
   type: 'suite'
   ...
 # Subtest: isValidDate
     # Subtest: accepts a real date
     ok 1 - accepts a real date
       ---
-      duration_ms: 0.7373
+      duration_ms: 0.7099
       type: 'test'
       ...
     # Subtest: rejects wrong formats and wrong types
     ok 2 - rejects wrong formats and wrong types
       ---
-      duration_ms: 0.4446
+      duration_ms: 0.3729
       type: 'test'
       ...
     # Subtest: accepts February 29 only in a leap year
     ok 3 - accepts February 29 only in a leap year
       ---
-      duration_ms: 0.2207
+      duration_ms: 0.2755
       type: 'test'
       ...
     1..3
-ok 49 - isValidDate
+ok 54 - isValidDate
   ---
-  duration_ms: 1.7894
+  duration_ms: 1.8825
   type: 'suite'
   ...
 # Subtest: isValidTime
     # Subtest: accepts a real time
     ok 1 - accepts a real time
       ---
-      duration_ms: 0.4467
+      duration_ms: 0.5973
       type: 'test'
       ...
     # Subtest: rejects wrong formats and wrong types
     ok 2 - rejects wrong formats and wrong types
       ---
-      duration_ms: 0.3809
+      duration_ms: 0.5231
       type: 'test'
       ...
     # Subtest: accepts 23:59 but not 24:00 or 09:60
     ok 3 - accepts 23:59 but not 24:00 or 09:60
       ---
-      duration_ms: 0.2156
+      duration_ms: 0.3523
       type: 'test'
       ...
     1..3
-ok 50 - isValidTime
+ok 55 - isValidTime
   ---
-  duration_ms: 1.4864
+  duration_ms: 1.9925
   type: 'suite'
   ...
 # Subtest: toMinutes
     # Subtest: counts the minutes since midnight
     ok 1 - counts the minutes since midnight
       ---
-      duration_ms: 0.4818
+      duration_ms: 0.5764
       type: 'test'
       ...
     # Subtest: rejects a missing time
     ok 2 - rejects a missing time
       ---
-      duration_ms: 0.7383
+      duration_ms: 0.7364
       type: 'test'
       ...
     # Subtest: midnight is 0
     ok 3 - midnight is 0
       ---
-      duration_ms: 0.2061
+      duration_ms: 0.1791
       type: 'test'
       ...
     1..3
-ok 51 - toMinutes
+ok 56 - toMinutes
   ---
-  duration_ms: 1.684
+  duration_ms: 1.7968
   type: 'suite'
   ...
 # Subtest: overlaps
     # Subtest: finds a partial overlap, in either order
     ok 1 - finds a partial overlap, in either order
       ---
-      duration_ms: 0.4536
+      duration_ms: 0.3621
       type: 'test'
       ...
     # Subtest: finds a reservation inside another one
     ok 2 - finds a reservation inside another one
       ---
-      duration_ms: 0.3768
+      duration_ms: 1.4596
       type: 'test'
       ...
     # Subtest: the same time on another date does not overlap
     ok 3 - the same time on another date does not overlap
       ---
-      duration_ms: 0.1666
+      duration_ms: 0.2287
       type: 'test'
       ...
     # Subtest: back-to-back is fine, one shared minute is not
     ok 4 - back-to-back is fine, one shared minute is not
       ---
-      duration_ms: 0.1845
+      duration_ms: 0.1741
       type: 'test'
       ...
     1..4
-ok 52 - overlaps
+ok 57 - overlaps
   ---
-  duration_ms: 2.9011
+  duration_ms: 2.5438
   type: 'suite'
   ...
-1..52
-# tests 141
-# suites 34
-# pass 141
+1..57
+# tests 149
+# suites 36
+# pass 149
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2035.5031
+# duration_ms 2869.3216

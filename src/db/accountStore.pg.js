@@ -3,14 +3,14 @@
 import { HttpError } from '../utils/errors.js';
 
 const COLUMNS = `
-  u.id, u.full_name AS "fullName", u.username, u.password_hash AS "passwordHash", u.role`;
+  id, full_name AS "fullName", username, password_hash AS "passwordHash", role`;
 
 // pool is the shared pg pool. Tests pass a fake one.
 export function createPgAccountStore(pool) {
   async function createUser({ fullName, username, passwordHash, role }) {
     try {
       const { rows } = await pool.query(
-        `INSERT INTO users AS u (full_name, username, password_hash, role)
+        `INSERT INTO users (full_name, username, password_hash, role)
          VALUES ($1, $2, $3, $4) RETURNING ${COLUMNS}`,
         [fullName, username, passwordHash, role]
       );
@@ -26,7 +26,7 @@ export function createPgAccountStore(pool) {
 
   async function findUserByUsername(username) {
     const { rows } = await pool.query(
-      `SELECT ${COLUMNS} FROM users u WHERE u.username = $1`,
+      `SELECT ${COLUMNS} FROM users WHERE username = $1`,
       [username]
     );
     return rows[0];
