@@ -18,7 +18,7 @@ flowchart TB
         H["Nager.Date API"]
 
         U -->|web browser| F
-        G -.->|deploys| F
+        G -.->|deploys, planned| F
         B -->|read and write| D
         B -->|holiday check| H
     end
