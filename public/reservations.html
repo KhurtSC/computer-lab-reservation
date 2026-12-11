@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My reservations</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/reservations.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap brand">
+      <span class="crest" aria-hidden="true">CL</span>
+      <p><strong>Computer Laboratory</strong><span>Report and Respond</span></p>
+    </div>
+    <nav aria-label="Main">
+      <div class="wrap">
+        <a href="index.html">Home</a>
+        <a href="reservations.html" aria-current="page">My reservations</a>
+        <a href="staff-reservations.html">All reservations</a>
+        <a href="student.html">Report an issue</a>
+        <a href="staff.html">Lab issues</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="page-title">
+      <h1>My reservations</h1>
+      <p>The lab is open from 7:00 AM to 7:00 PM. You can reserve up to 2 hours at a time.</p>
+    </div>
+
+    <form id="reserve" class="panel">
+      <h2 id="form-title">Reserve a computer</h2>
+      <div class="fields">
+        <label>Computer
+          <select name="computerId" required>
+            <option value="">Choose one</option>
+          </select>
+        </label>
+        <div>
+          <label>Date <input name="date" type="date" required aria-describedby="date-note closed-days"></label>
+          <p id="date-note" class="hint" role="status"></p>
+        </div>
+        <label>Start time <input name="startTime" type="time" min="07:00" max="19:00" required></label>
+        <label>End time <input name="endTime" type="time" min="07:00" max="19:00" required></label>
+      </div>
+      <p id="closed-days" class="hint"></p>
+      <button id="submit">Reserve</button>
+      <button id="cancel" type="button" hidden>Cancel</button>
+      <p id="message" role="status"></p>
+    </form>
+
+    <section>
+      <h2>Reserved computers</h2>
+      <p id="state" role="status"></p>
+      <ul id="reservations"></ul>
+    </section>
+  </main>
+
+  <footer>Computer Laboratory &middot; Usage Portal</footer>
+  <script type="module" src="js/reservations.js"></script>
+</body>
+</html>
