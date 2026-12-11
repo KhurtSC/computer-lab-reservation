@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All reservations</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/reservations.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap brand">
+      <span class="crest" aria-hidden="true">CL</span>
+      <p><strong>Computer Laboratory</strong><span>Report and Respond</span></p>
+    </div>
+    <nav aria-label="Main">
+      <div class="wrap">
+        <a href="index.html">Home</a>
+        <a href="reservations.html">My reservations</a>
+        <a href="staff-reservations.html" aria-current="page">All reservations</a>
+        <a href="student.html">Report an issue</a>
+        <a href="staff.html">Lab issues</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="page-title">
+      <h1>All reservations</h1>
+      <p>Every student's reservations, newest first.</p>
+    </div>
+
+    <p id="state" role="status"></p>
+    <ul id="reservations"></ul>
+  </main>
+
+  <footer>Computer Laboratory &middot; Usage Portal</footer>
+  <script type="module" src="js/staffReservations.js"></script>
+</body>
+</html>
