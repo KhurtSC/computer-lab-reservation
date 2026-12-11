@@ -3,6 +3,60 @@ Students reserve a lab computer and report problems, and lab staff manage both.
 
 Live site: https://computer-lab-reservation.onrender.com (it sleeps when nobody uses it, so the first visit can take about 1 minute)
 
+## Problem, objectives and users
+**Problem.** When a computer lab has no shared schedule, two students can plan to use the same computer. When there is no one place to report a broken computer, staff find out late and students cannot see if it is being fixed.
+
+**Objectives**
+- Let students reserve a computer for a date and time, without double booking.
+- Block reservations on Philippine public holidays, when the lab is closed.
+- Let students report a computer problem and follow its status.
+- Give lab staff one place to manage reservations and reported problems.
+
+**Users**
+
+| Role | What they can do |
+|---|---|
+| Student | Register and log in. Create, view, edit and delete their own reservations. Report a problem and view their own reports. |
+| Lab staff | Log in. View and delete any reservation. View problems, change their status, delete them and see the totals. |
+
+## Features
+### Accounts
+Anyone can register as a student. Staff accounts only come from the sample data. Passwords are hashed with scrypt. A login lasts 7 days, or until the user logs out.
+
+### Reservations
+Students choose a computer, a date and a time. They can view, edit and delete their own reservations. Lab staff see every reservation, newest first, and can delete any of them.
+
+The server checks every rule:
+- The date is today or later in Philippine time, and not a public holiday.
+- The time is between 7:00 AM and 7:00 PM, for at most 2 hours.
+- A computer cannot be reserved twice at the same time, and a student cannot hold two reservations at the same time.
+
+If the holiday service is down, the reservation is still accepted and marked "Holiday check unavailable".
+
+| Page | Desktop | Phone |
+|---|---|---|
+| My reservations (students) | ![My reservations on desktop](docs/images/reservations-desktop.png) | ![My reservations on a phone](docs/images/reservations-phone.png) |
+| All reservations (staff) | ![All reservations on desktop](docs/images/staff-reservations-desktop.png) | ![All reservations on a phone](docs/images/staff-reservations-phone.png) |
+
+### Issue reports
+Students choose a computer, describe the problem and see their own reports. Lab staff see all reports, move them from Open to In progress to Resolved, delete them and view the totals.
+
+| Page | Desktop | Phone |
+|---|---|---|
+| Report an issue (students) | ![Report an issue on desktop](docs/images/issues-desktop.png) | ![Report an issue on a phone](docs/images/issues-phone.png) |
+| Lab issues (staff) | ![Lab issues on desktop](docs/images/staff-issues-desktop.png) | ![Lab issues on a phone](docs/images/staff-issues-phone.png) |
+
+## Tech stack
+| Part | Technology |
+|---|---|
+| Runtime | Node.js 22.13 to 24 |
+| Framework | Express 5 |
+| Database | SQLite, included in Node.js (`node:sqlite`) |
+| Frontend | HTML, CSS and JavaScript, without a library |
+| npm packages | `express` and `helmet` |
+| Testing tool | `node:test` and `node:assert`, included in Node.js |
+| Hosting | Render, free web service |
+
 ## Architecture
 See the [architecture page](https://computer-lab-reservation.onrender.com/architecture), also saved as [docs/architecture.html](docs/architecture.html).
 
@@ -33,13 +87,38 @@ flowchart LR
     class U,G,F,B,D,H built
 ```
 
-## Issue reporting features
-Students report computer problems and see their own reports. Lab staff see all
-reports, move them from Open to In progress to Resolved, delete them and view totals.
+## Course topics
+| Topic | File and function |
+|---|---|
+| JavaScript fundamentals | src/services/reservationRules.js, validateReservation; src/services/issueRules.js, countByStatus |
+| Functions, arrow functions, built-in methods | src/services/reservationRules.js, checkConflicts (`filter`, `some`); src/services/issueRules.js, countByStatus (`map`) |
+| Callbacks | src/utils/issueEvents.js, "created" listener; public/js/reservationList.js, loadReservations (`makeItem`) |
+| Sync vs. async | Sync: src/utils/time.js, overlaps. Async: src/services/holidayService.js, getHolidays |
+| Promises | `.then().catch().finally()`: public/js/student.js, loadIssues. async/await: src/controllers/reservationController.js, create. Callback turned into a promise: src/utils/passwords.js, scryptAsync |
+| Error handling | throw: src/services/reservationRules.js, validateReservation. try/catch: src/services/holidayService.js, getHolidays. try/catch/finally: public/js/reservations.js, save. One error middleware: src/app.js |
+| Modules | ES Modules (`import` and `export`) in every file, turned on by `"type": "module"` in package.json. CommonJS would use `require` and `module.exports`. |
+| npm and package.json | package.json: two dependencies, the scripts and the Node.js version. There are no devDependencies, because the testing tool is included in Node.js. |
+| Built-in modules | `fs` and `path`: src/utils/logger.js, setLogFile and log. `crypto`: src/utils/passwords.js, hashPassword. `events`: src/utils/issueEvents.js |
+| Web server and REST | src/server.js and src/app.js; src/routes/ |
+| Middleware | src/middleware/auth.js, loadUser and requireRole; src/middleware/logRequests.js, logRequests; `helmet`, `express.json()` and the error handler in src/app.js |
+| Git and GitHub | Feature branches and [pull requests](https://github.com/KhurtSC/computer-lab-reservation/pulls?q=is%3Apr) |
 
-## Issue endpoints
+## Endpoints
+Requests and responses are JSON. Sample responses are shortened.
+
 | Method and path | Description | Request body | Sample response | Role |
 |---|---|---|---|---|
+| POST /api/auth/register | Create a student account and log in | `{"fullName":"Juan Cruz","username":"juan01","password":"my-password"}` | 201 `{"id":1001,"username":"juan01","fullName":"Juan Cruz","role":"student"}` | Anyone |
+| POST /api/auth/login | Log in | `{"username":"juan01","password":"my-password"}` | `{"id":1001,"username":"juan01","fullName":"Juan Cruz","role":"student"}` | Anyone |
+| POST /api/auth/logout | Log out | none | 204 | Anyone |
+| GET /api/auth/me | Who is logged in | none | `{"id":1001,"username":"juan01","fullName":"Juan Cruz","role":"student"}` | Student, staff |
+| GET /api/computers | List computers | none | `[{"id":1,"name":"Lab 1 - PC 01"}]` | Student, staff |
+| GET /api/reservations | List reservations | none | `[{"id":1,"computerId":3,"date":"2027-01-18"}]` | Student (own), staff (all) |
+| GET /api/reservations/:id | One reservation | none | `{"id":1,"computerId":3,"date":"2027-01-18"}` | Owner, staff |
+| POST /api/reservations | Reserve | `{"computerId":3,"date":"2027-01-18","startTime":"09:00","endTime":"10:00"}` | 201 `{"id":1,"holidayCheckUnavailable":false}` | Student |
+| PUT /api/reservations/:id | Edit | Same as POST | `{"id":1,"startTime":"13:00","endTime":"15:00"}` | Owner |
+| DELETE /api/reservations/:id | Delete | none | 204 | Owner, staff |
+| GET /api/holidays?year=2026 | Philippine holidays | none | `[{"date":"2026-12-25","name":"Christmas Day"}]` | Student, staff |
 | GET /api/issues | List issues | none | `[{"id":1,"status":"Open"}]` | Student (own), staff |
 | GET /api/issues/:id | One issue | none | `{"id":1,"status":"Open"}` | Owner, staff |
 | POST /api/issues | Report | `{"computerId":3,"category":"hardware","description":"No power"}` | 201 `{"id":1,"status":"Open"}` | Student |
@@ -47,48 +126,17 @@ reports, move them from Open to In progress to Resolved, delete them and view to
 | DELETE /api/issues/:id | Delete | none | 204 | Staff |
 | GET /api/issues/summary | Totals | none | `{"Open":1,"In progress":0,"Resolved":0}` | Staff |
 
-Sample responses are shortened.
+Errors look like `{"error":"End time must be after start time"}`.
 
-## Course topics (issue feature)
-| Topic | File and function |
+| Status | Meaning |
 |---|---|
-| Arrow functions, built-in methods | src/services/issueRules.js, countByStatus |
-| Callbacks | src/utils/issueEvents.js, "created" listener |
-| Promises (.then, .catch, .finally) | public/js/student.js, loadIssues |
-| async/await | src/controllers/issueController.js, create |
-| Error handling | issueRules.js, validateIssue; src/app.js error handler |
-| Middleware | src/middleware/auth.js, requireRole |
-| Built-in module (events) | src/utils/issueEvents.js |
-
-## Reservation features
-
-Students reserve a lab computer by choosing a computer, a date and a time. They can view, edit and delete their own reservations. Lab staff see every reservation, newest first, and can delete any of them.
-
-The server checks every rule:
-- The date is today or later in Philippine time, and not a public holiday.
-- The time is between 7:00 AM and 7:00 PM, for at most 2 hours.
-- A computer cannot be reserved twice at the same time, and a student cannot hold two reservations at the same time.
-
-If the holiday service is down, the reservation is still accepted and marked "Holiday check unavailable".
-
-### Reservation screenshots
-| Page | Desktop | Phone |
-|---|---|---|
-| My reservations (students) | ![My reservations on desktop](docs/images/reservations-desktop.png) | ![My reservations on a phone](docs/images/reservations-phone.png) |
-| All reservations (staff) | ![All reservations on desktop](docs/images/staff-reservations-desktop.png) | ![All reservations on a phone](docs/images/staff-reservations-phone.png) |
-
-## Reservation endpoints
-
-| Method and path | Description | Request body | Sample response | Role |
-|---|---|---|---|---|
-| GET /api/reservations | List reservations | none | `[{"id":1,"computerId":3,"date":"2027-01-18"}]` | Student (own), staff (all) |
-| GET /api/reservations/:id | One reservation | none | `{"id":1,"computerId":3,"date":"2027-01-18"}` | Owner, staff |
-| POST /api/reservations | Reserve | `{"computerId":3,"date":"2027-01-18","startTime":"09:00","endTime":"10:00"}` | 201 `{"id":1,"holidayCheckUnavailable":false}` | Student |
-| PUT /api/reservations/:id | Edit | Same as POST | `{"id":1,"startTime":"13:00","endTime":"15:00"}` | Owner |
-| DELETE /api/reservations/:id | Delete | none | 204 | Owner, staff |
-| GET /api/holidays?year=2026 | Philippine holidays | none | `[{"date":"2026-12-25","name":"Christmas Day"}]` | Student, staff |
-
-Sample responses are shortened. Errors look like `{"error":"End time must be after start time"}`: 400 for invalid input, 401 when not logged in, 403 when not allowed, 404 when not found, 409 when the time is already taken, and 503 when the holiday service is down.
+| 400 | Invalid input |
+| 401 | Not logged in, or a wrong username or password |
+| 403 | Not allowed for this user |
+| 404 | Not found |
+| 409 | The time is already reserved, or the username is taken |
+| 500 | Server error |
+| 503 | The holiday service is down |
 
 ## External APIs
 
@@ -99,67 +147,6 @@ Sample responses are shortened. Errors look like `{"error":"End time must be aft
 The server calls it with a 5-second timeout and saves each year in memory. Its terms allow free use for private and non-profit projects. Its list does not include Eid'l Fitr and Eid'l Adha.
 
 Payments: none.
-
-## Course topics (reservations)
-
-| Topic | File and function |
-|---|---|
-| JavaScript fundamentals | src/services/reservationRules.js, validateReservation |
-| Functions, arrow functions, built-in methods | src/services/reservationRules.js, checkConflicts (`filter`, `some`) |
-| Callbacks | public/js/reservationList.js, loadReservations (`makeItem`); page event handlers in public/js/reservations.js |
-| Sync vs. async | Sync: src/utils/time.js, overlaps. Async: src/services/holidayService.js, getHolidays |
-| Promises (async/await) | src/controllers/reservationController.js, create; a rejected await is caught in holidayCheckFailed |
-| Error handling | throw: validateReservation; try/catch: getHolidays; try/catch/finally: public/js/reservations.js, save |
-
-## Testing (reservations)
-
-Run `npm test`. The tests need no internet, and use a temporary database in memory.
-
-| File | What it checks |
-|---|---|
-| test/time.test.js | Philippine time, valid dates and times, overlaps |
-| test/reservationRules.test.js | Every rule: accepted, rejected and boundary cases |
-| test/holidayService.test.js | Holiday API with a fake fetch: success, cache, timeout, errors |
-| test/holidayApi.test.js | Holidays endpoint: 200, 400, 401, 503 |
-| test/reservationApi.test.js | Reservation endpoints: 200, 201, 204, 400, 401, 403, 404, 409, and two requests at the same moment |
-| test/database.test.js | Reservations saved in SQLite: overlaps, unknown computers and the sample data |
-
-Results: docs/test-results-part-b.txt
-
-## AI slop comparison
-| Area | Slop version | Ours |
-|---|---|---|
-| Code structure | One file | Routes, controller, rules, data |
-| Readability | Short and clear | Clear, across several files |
-| Validation | Non-empty text only | Category, length, status order |
-| Error handling | Bad JSON and unknown IDs | Same, one error format |
-| Security | No login or roles | Login with hashed passwords, and role checks |
-| Accessibility | Lighthouse 100. Labelled fields | Lighthouse 100. Labelled fields, and the menu marks the current page |
-| Responsiveness | No sideways scrolling at 320px wide. The button stays small on a phone | No sideways scrolling at 320px wide. The button fills the width on a phone |
-| Performance | Lighthouse 99 on mobile, 100 on desktop. 8 KB, because it is one file | Lighthouse 98 on mobile, 100 on desktop. 64 KB, mostly the web font |
-| Tests | 3 of 5 shared checks passed | 5 of 5 passed |
-| Documentation | A few comments | Comments and README |
-
-Accessibility, responsiveness and performance were measured on the report page, on a local computer in December 2026, with Lighthouse 13 and Chrome. The AI version is slightly lighter. Ours is better at validation and security.
-
-### Screenshots
-| Size | Before (AI slop) | After (ours) |
-|---|---|---|
-| Desktop | ![Before on desktop](public/images/compare/before-desktop.png) | ![After on desktop](public/images/compare/after-desktop.png) |
-| Phone | ![Before on phone](public/images/compare/before-phone.png) | ![After on phone](public/images/compare/after-phone.png) |
-
-| Tests on AI slop | Tests on ours |
-|---|---|
-| ![Slop test results](public/images/compare/tests-slop.png) | ![Our test results](public/images/compare/tests-ours.png) |
-
-## Tech stack
-| Part | Technology |
-|---|---|
-| Frontend | HTML, CSS and JavaScript, without a framework |
-| Backend | Node.js 22.13 to 24, Express 5, helmet |
-| Database | SQLite, included in Node.js (`node:sqlite`) |
-| Hosting | Render |
-| Tests | `node:test`, included in Node.js |
 
 ## Install and run
 You need Node.js 22.13 to 24. There is no database to install and no account to create.
@@ -185,7 +172,8 @@ Both are optional. To change one, copy `.env.example` to `.env`.
 | `PORT` | Port of the server | `3000` |
 | `DATABASE_FILE` | Where the SQLite file is saved | `data/lab.db` |
 
-## Database schema
+## Database
+### Schema
 The SQL is in [src/db/schema.sql](src/db/schema.sql) and [src/db/reservations.sql](src/db/reservations.sql).
 
 ```mermaid
@@ -251,29 +239,34 @@ erDiagram
 | Student | `student01` to `student20` | `LabSample2026` |
 | Staff | `staff01` to `staff20` | `LabSample2026` |
 
-## Login
-Anyone can register as a student. Staff accounts only come from the sample data.
-Passwords are hashed with scrypt. A login lasts 7 days, or until the user logs out.
+## Testing
+Run `npm test`. The 121 tests need no internet, and use a temporary database in memory. The holiday API is replaced by a fake one.
 
-| Method and path | Description | Request body | Sample response | Role |
-|---|---|---|---|---|
-| POST /api/auth/register | Create a student account and log in | `{"fullName":"Juan Cruz","username":"juan01","password":"my-password"}` | 201 `{"id":1001,"username":"juan01","fullName":"Juan Cruz","role":"student"}` | Anyone |
-| POST /api/auth/login | Log in | `{"username":"juan01","password":"my-password"}` | `{"id":1001,"username":"juan01","fullName":"Juan Cruz","role":"student"}` | Anyone |
-| POST /api/auth/logout | Log out | none | 204 | Anyone |
-| GET /api/auth/me | Who is logged in | none | `{"id":1001,"username":"juan01","fullName":"Juan Cruz","role":"student"}` | Student, staff |
-| GET /api/computers | List computers | none | `[{"id":1,"name":"Lab 1 - PC 01"}]` | Student, staff |
-
-Errors: 400 for invalid input, 401 for a wrong username or password, 409 when the username is taken.
-
-## Course topics (foundation and login)
-| Topic | File and function |
+| File | What it checks |
 |---|---|
-| Built-in modules (fs, path) | src/utils/logger.js, setLogFile and log |
-| Built-in module (crypto) | src/utils/passwords.js, hashPassword |
-| Callback turned into a promise | src/utils/passwords.js, scryptAsync |
-| Middleware | src/middleware/auth.js, loadUser; src/middleware/logRequests.js |
-| async/await | src/controllers/authController.js, login |
-| Error handling (try/catch/finally) | src/db/seed.js |
+| test/app.test.js | The home, compare and architecture pages load, and an unknown address returns 404 |
+| test/authApi.test.js | Register, login, logout, expired sessions and the computer list |
+| test/authRules.test.js | Registration rules: accepted, rejected and boundary cases |
+| test/database.test.js | Reservations saved in SQLite: overlaps, unknown computers and the sample data |
+| test/holidayApi.test.js | Holidays endpoint: 200, 400, 401, 503 |
+| test/holidayService.test.js | Holiday API with a fake fetch: success, cache, timeout, errors |
+| test/issueApi.test.js | Issue endpoints: 200, 201, 204, 400, 401, 403, 404 |
+| test/issueRules.test.js | Issue rules: accepted, rejected and boundary cases |
+| test/logger.test.js | The log file: one line per message, and a file that cannot be written does not stop the app |
+| test/reservationApi.test.js | Reservation endpoints: 200, 201, 204, 400, 401, 403, 404, 409, and two requests at the same moment |
+| test/reservationRules.test.js | Every reservation rule: accepted, rejected and boundary cases |
+| test/time.test.js | Philippine time, valid dates and times, overlaps |
+
+### Coverage and results
+The tests run 99% of the lines in `src/` that they load. To measure it again:
+
+```
+node --test --experimental-test-coverage "test/*.test.js"
+```
+
+![Test results: 121 passed, 0 failed, 99% of lines covered](docs/images/test-results.png)
+
+The full output is in [docs/test-results.txt](docs/test-results.txt).
 
 ## Deployment
 1. On Render, create a **Web Service** from this GitHub repository.
@@ -288,15 +281,38 @@ Checked in December 2026.
 - The service sleeps after 15 minutes without visitors, and takes about 1 minute to wake up.
 - It can run for 750 hours per month.
 
-## AI usage (Part A)
-Claude helped plan and write the database, sample data, login, logging, tests and documentation of Part A.
+## AI slop comparison
+| Area | Slop version | Ours |
+|---|---|---|
+| Code structure | One file | Routes, controller, rules, data |
+| Readability | Short and clear | Clear, across several files |
+| Validation | Non-empty text only | Category, length, status order |
+| Error handling | Bad JSON and unknown IDs | Same, one error format |
+| Security | No login or roles | Login with hashed passwords, and role checks |
+| Accessibility | Lighthouse 100. Labelled fields | Lighthouse 100. Labelled fields, and the menu marks the current page |
+| Responsiveness | No sideways scrolling at 320px wide. The button stays small on a phone | No sideways scrolling at 320px wide. The button fills the width on a phone |
+| Performance | Lighthouse 99 on mobile, 100 on desktop. 8 KB, because it is one file | Lighthouse 98 on mobile, 100 on desktop. 64 KB, mostly the web font |
+| Tests | 3 of 5 shared checks passed | 5 of 5 passed |
+| Documentation | A few comments | Comments and README |
 
-## AI usage (Part B)
+Accessibility, responsiveness and performance were measured on the report page, on a local computer in December 2026, with Lighthouse 13 and Chrome. The AI version is slightly lighter. Ours is better at validation and security.
 
-Claude helped plan and write the reservation and holiday features, their pages, tests and documentation.
+### Comparison screenshots
+| Size | Before (AI slop) | After (ours) |
+|---|---|---|
+| Desktop | ![Before on desktop](public/images/compare/before-desktop.png) | ![After on desktop](public/images/compare/after-desktop.png) |
+| Phone | ![Before on phone](public/images/compare/before-phone.png) | ![After on phone](public/images/compare/after-phone.png) |
 
-## AI usage (page links, architecture page and comparison)
-Claude helped connect the pages, add the computer list to the report page, update the architecture page, and measure and screenshot the two versions for the comparison.
+| Tests on AI slop | Tests on ours |
+|---|---|
+| ![Slop test results](public/images/compare/tests-slop.png) | ![Our test results](public/images/compare/tests-ours.png) |
+
+## AI usage
+| Part | What AI was used for |
+|---|---|
+| Accounts and database (Part A) | Claude helped plan and write the database, sample data, login, logging, tests and documentation. |
+| Reservations (Part B) | Claude helped plan and write the reservation and holiday features, their pages, tests and documentation. |
+| Page links, architecture page, comparison and README | Claude helped connect the pages, add the computer list to the report page, update the architecture page, measure and screenshot the two versions for the comparison, and organize this README. |
 
 ## Contributors
 | Name | GitHub username | Role |
