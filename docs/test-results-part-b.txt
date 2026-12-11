@@ -1,0 +1,90 @@
+
+> computer-lab-reservation@1.0.0 test
+> node --test
+
+✔ serves the home page (113.7293ms)
+✔ returns a JSON 404 for an unknown route (17.5796ms)
+✔ serves the compare page (11.1169ms)
+✔ serves the architecture page (9.7999ms)
+New hardware issue on computer 3
+✔ a student creates an issue (146.3027ms)
+✔ bad input returns 400 (21.0496ms)
+✔ a missing issue returns 404 (10.0912ms)
+✔ no login returns 401 (7.8479ms)
+✔ another student cannot view the issue (6.4646ms)
+✔ staff update, count and delete (21.9307ms)
+▶ validateIssue
+  ✔ accepts a good report (6.2024ms)
+  ✔ rejects an unknown category (1.5379ms)
+  ✔ accepts 500 characters but not 501 (0.9525ms)
+✔ validateIssue (11.9675ms)
+▶ checkStatusChange
+  ✔ moves from Open to In progress (0.718ms)
+  ✔ rejects skipping a step (0.591ms)
+  ✔ rejects moving past Resolved (0.5397ms)
+✔ checkStatusChange (2.7361ms)
+▶ countByStatus
+  ✔ counts each status (2.7661ms)
+  ✔ rejects a missing list (0.9462ms)
+  ✔ returns zeros for an empty list (0.6527ms)
+✔ countByStatus (5.4176ms)
+▶ validateReservation
+  ✔ accepts a good reservation and returns only the known fields (60.8773ms)
+  ✔ rejects a missing body (1.4226ms)
+  ✔ computer number must be a whole number from 1 (1.72ms)
+  ✔ rejects a date or time that is not real (1.7022ms)
+  ✔ end must be after start (2.5033ms)
+  ✔ opens at exactly 07:00 (5.1052ms)
+  ✔ closes at exactly 19:00 (1.548ms)
+  ✔ accepts 2 hours but not 2 hours and 1 minute (1.4046ms)
+  ✔ accepts today but not yesterday (1.9371ms)
+  ✔ today, the start time must not have passed in Manila (2.2002ms)
+  ✔ "today" is the Manila date when it is still yesterday in UTC (1.913ms)
+  ✔ validation errors use status 400 (0.6342ms)
+✔ validateReservation (88.7909ms)
+▶ checkHoliday
+  ✔ accepts a normal day (0.7612ms)
+  ✔ rejects a holiday and names it (0.6022ms)
+  ✔ accepts the day after a holiday, and any day when the list is empty (0.5122ms)
+✔ checkHoliday (4.4248ms)
+▶ checkConflicts
+  ✔ accepts another student on another computer at the same time (0.8667ms)
+  ✔ rejects a computer that is already reserved (0.6441ms)
+  ✔ rejects a student who is already booked on another computer (0.5342ms)
+  ✔ accepts back-to-back reservations (0.3606ms)
+  ✔ editing ignores the reservation itself, but not the others (0.4044ms)
+✔ checkConflicts (3.3963ms)
+▶ manilaNow
+  ✔ is 8 hours ahead of UTC (53.0338ms)
+  ✔ does not return the UTC date when Manila is already on the next day (1.2192ms)
+  ✔ changes to the next day at midnight in Manila, not in UTC (1.5454ms)
+✔ manilaNow (59.0583ms)
+▶ isValidDate
+  ✔ accepts a real date (1.1881ms)
+  ✔ rejects wrong formats and wrong types (0.6804ms)
+  ✔ accepts February 29 only in a leap year (0.4977ms)
+✔ isValidDate (3.1401ms)
+▶ isValidTime
+  ✔ accepts a real time (0.9096ms)
+  ✔ rejects wrong formats and wrong types (0.7478ms)
+  ✔ accepts 23:59 but not 24:00 or 09:60 (1.5375ms)
+✔ isValidTime (4.5798ms)
+▶ toMinutes
+  ✔ counts the minutes since midnight (0.8768ms)
+  ✔ rejects a missing time (1.6428ms)
+  ✔ midnight is 0 (0.6341ms)
+✔ toMinutes (4.8583ms)
+▶ overlaps
+  ✔ finds a partial overlap, in either order (0.8735ms)
+  ✔ finds a reservation inside another one (3.348ms)
+  ✔ the same time on another date does not overlap (0.4332ms)
+  ✔ back-to-back is fine, one shared minute is not (0.3823ms)
+✔ overlaps (5.6817ms)
+ℹ tests 55
+ℹ suites 11
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 894.7718
