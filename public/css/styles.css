@@ -89,3 +89,26 @@ input, select, textarea { min-width: 0; max-width: 100%; }
   #report button { width: 100%; padding-block: 0.8rem; }
   #issues li button { min-height: 2.75rem; }
 }
+/* Signing in and page access */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Protected pages stay invisible until session.js has checked the role, so a wrong-role
+   visitor never sees the page flash before the "this page is for ..." message. */
+main[data-gated]:not(.ready) { visibility: hidden; }
+nav a[hidden] { display: none; }
+nav a.locked { display: inline-flex; align-items: center; gap: 0.4rem; color: #a9b8d3; }
+nav a.locked:hover { color: #fff; }
+.lock { width: 0.8rem; height: 0.8rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.notice { max-width: 26rem; margin: 0 0 1rem; padding: 0.75rem 1rem; color: var(--ink); background: #fdf0cc; border-left: 4px solid var(--gold); border-radius: 2px; }
+.notice strong { color: var(--navy); }
+.notice-panel { max-width: 34rem; }
+.notice-panel p { margin: 0; }
+.notice-panel .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+a.button { display: inline-block; padding: 0.55rem 1.25rem; font-size: 0.9rem; font-weight: 600; color: var(--navy); text-decoration: none; background: #fff; border: 1px solid var(--navy); border-radius: 2px; }
+a.button:hover { color: #fff; background: var(--navy); }
+a.button.primary { color: #fff; background: var(--navy); }
+a.button.primary:hover { background: #1d4274; }
+
+@media (max-width: 600px) {
+  nav a.locked { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; }
+  .notice-panel .actions a.button { flex: 1 1 100%; text-align: center; padding-block: 0.8rem; }
+}

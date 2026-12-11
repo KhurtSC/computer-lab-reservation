@@ -2,6 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { loadUser } from './middleware/auth.js';
 import { logRequests } from './middleware/logRequests.js';
+import { guardPages } from './middleware/pageGuard.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { computerRoutes } from './routes/computerRoutes.js';
 import { issueRoutes } from './routes/issueRoutes.js';
@@ -21,6 +22,8 @@ app.use(helmet({
 }));
 app.use(logRequests);
 app.use(express.json());
+// Must come before express.static, which would otherwise send the page straight away.
+app.use(guardPages);
 app.use(express.static('public', { extensions: ['html'] }));
 app.use(loadUser);
 
