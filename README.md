@@ -70,4 +70,12 @@ Sample responses are shortened.
 | Tests | 3 of 5 shared checks passed | 5 of 5 passed |
 | Documentation | A few comments | Comments and README |
 
-Screenshots: /compare
+### Screenshots
+| Size | Before (AI slop) | After (ours) |
+|---|---|---|
+| Desktop | ![Before on desktop](public/images/compare/before-desktop.png) | ![After on desktop](public/images/compare/after-desktop.png) |
+| Phone | ![Before on phone](public/images/compare/before-phone.png) | ![After on phone](public/images/compare/after-phone.png) |
+
+| Tests on AI slop | Tests on ours |
+|---|---|
+| ![Slop test results](public/images/compare/tests-slop.png) | ![Our test results](public/images/compare/tests-ours.png) |
