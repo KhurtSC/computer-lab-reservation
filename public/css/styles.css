@@ -35,7 +35,7 @@ h2 { margin: 2rem 0 0.75rem; font-size: 1.3rem; }
 footer { width: 100%; padding-block: 1rem; text-align: center; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); }
 
 /* Home tiles */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
 .tile { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem; color: inherit; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 2px; }
 .tile:hover { border-color: var(--navy); box-shadow: none; }
 .tile strong { font: 700 1.25rem var(--font); color: var(--navy); }
@@ -74,7 +74,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 main { min-width: 0; max-width: min(52rem, 100%); }
 input, select, textarea { min-width: 0; max-width: 100%; }
 .fields { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
-.tiles { grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); }
 
 @media (max-width: 600px) {
   .brand { padding-block: 0.75rem; }
