@@ -15,12 +15,7 @@
 #reservations button { margin-top: 0.75rem; }
 #reservations .unchecked { width: fit-content; padding: 0.1rem 0.6rem; font-size: 0.85rem; font-weight: 600; color: var(--ink); background: #fdf0cc; }
 
-footer { width: 100%; max-width: none; text-align: center; }
-
 @media (max-width: 600px) {
-  /* Five links do not fit on one row of a phone. */
-  nav .wrap { flex-wrap: wrap; }
-  nav a { flex: 1 1 30%; }
   #submit, #cancel { width: 100%; min-height: 2.75rem; margin: 0 0 0.5rem; }
   #reservations button { min-height: 2.75rem; }
 }

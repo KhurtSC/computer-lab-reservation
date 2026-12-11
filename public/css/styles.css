@@ -32,7 +32,7 @@ h1, h2 { font-family: var(--font); color: var(--navy); line-height: 1.25; }
 h1 { margin: 0; font-size: 1.7rem; }
 h2 { margin: 2rem 0 0.75rem; font-size: 1.3rem; }
 .page-title p { margin: 0.35rem 0 0; color: var(--muted); }
-footer { padding-block: 1rem; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); }
+footer { width: 100%; padding-block: 1rem; text-align: center; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); }
 
 /* Home tiles */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
@@ -71,7 +71,7 @@ button:disabled { opacity: 0.5; cursor: wait; }
 
 /* Phones */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-main, footer { min-width: 0; max-width: min(52rem, 100%); }
+main { min-width: 0; max-width: min(52rem, 100%); }
 input, select, textarea { min-width: 0; max-width: 100%; }
 .fields { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
 .tiles { grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
@@ -80,8 +80,8 @@ input, select, textarea { min-width: 0; max-width: 100%; }
   .brand { padding-block: 0.75rem; }
   .brand strong { font-size: 1.15rem; }
   .crest { flex: none; width: 2.5rem; height: 2.5rem; font-size: 0.95rem; }
-  nav .wrap { flex-wrap: nowrap; padding-inline: 0; }
-  nav a { display: grid; flex: 1; place-items: center; padding: 0.7rem 0.4rem; font-size: 0.85rem; text-align: center; }
+  nav .wrap { padding-inline: 0; }
+  nav a { display: grid; flex: 1 1 30%; place-items: center; padding: 0.7rem 0.4rem; font-size: 0.85rem; text-align: center; }
   main { padding-block: 1.25rem; }
   h1 { font-size: 1.4rem; }
   .panel { padding: 1rem; }
