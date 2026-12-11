@@ -30,7 +30,7 @@
 </head>
 <body>
   <h1>Computer Lab System Architecture</h1>
-  <p>Students reserve lab computers and report problems, and lab staff manage both. It is a Node.js and Express server with a JSON REST API and plain HTML, CSS and JavaScript pages. Issue reporting works today; reservations, login, the database and deployment are still being built.</p>
+  <p>Students reserve lab computers and report problems, and lab staff manage both. It is a Node.js and Express server with a JSON REST API and plain HTML, CSS and JavaScript pages. Everything marked Live runs on the <a href="https://computer-lab-reservation.onrender.com">live site</a>.</p>
   <div class="row">
     <span class="pill live"><b>Live</b> built and running</span>
     <span class="pill off"><b>Inactive</b> set up, not switched on</span>
@@ -38,21 +38,21 @@
     <span class="pill plan"><b>Planned</b> not built yet</span>
   </div>
   <p></p>
-  <nav><a href="#layers">Layers</a><a href="#deploy">Build and deployment</a><a href="#flows">Runtime flows</a><a href="#todo">Not built yet</a></nav>
+  <nav><a href="#layers">Layers</a><a href="#deploy">Build and deployment</a><a href="#flows">Runtime flows</a><a href="#todo">Limits and what is not built</a></nav>
 
   <h2 id="layers">Layers</h2>
     <section class="layer ">
       <h3>Users<small>browser on phone or PC</small></h3>
       <div class="chips">
-      <div class="chip live"><b>Student</b><small>reports and views own issues</small></div>
-      <div class="chip live"><b>Lab staff</b><small>updates and deletes issues</small></div>
+      <div class="chip live"><b>Student</b><small>own reservations and issue reports</small></div>
+      <div class="chip live"><b>Lab staff</b><small>all reservations and issues</small></div>
       </div>
     </section>
-    <p class="link">↕ HTTP on localhost today · HTTPS once deployed</p>
+    <p class="link">↕ HTTPS on the live site · HTTP on localhost</p>
     <section class="layer blue">
       <h3>Hosting and delivery<small>free tier</small></h3>
       <div class="chips">
-      <div class="chip plan"><b>Render web service</b><small>npm start · PORT from env</small></div>
+      <div class="chip live"><b>Render web service</b><small>npm start · PORT from env</small></div>
       <div class="chip live"><b>Static files</b><small>express.static · public/</small></div>
       <div class="chip live"><b>GitHub repository</b><small>source and pull requests</small></div>
       </div>
@@ -61,11 +61,11 @@
     <section class="layer green">
       <h3>Frontend<small>HTML, CSS, ES modules · no UI libraries</small></h3>
       <div class="chips">
-      <div class="chip live"><b>Report page</b><small>student.html · js/student.js</small></div>
-      <div class="chip live"><b>Staff page</b><small>staff.html · js/staff.js</small></div>
-      <div class="chip live"><b>API helper</b><small>js/api.js</small></div>
+      <div class="chip live"><b>Login and register</b><small>login.html · register.html · js/auth.js</small></div>
+      <div class="chip live"><b>Reservation pages</b><small>reservations.html · staff-reservations.html</small></div>
+      <div class="chip live"><b>Issue pages</b><small>student.html · staff.html</small></div>
+      <div class="chip live"><b>Shared scripts</b><small>js/api.js · js/session.js</small></div>
       <div class="chip live"><b>Compare and architecture</b><small>compare.html · architecture.html</small></div>
-      <div class="chip plan"><b>Login and reservations</b><small>pages by role</small></div>
       </div>
     </section>
     <p class="link">↕ HTTP request → middleware → route → controller</p>
@@ -73,52 +73,63 @@
       <h3>Backend<small>Node.js · Express</small></h3>
       <div class="chips">
       <div class="chip live"><b>Server and app</b><small>src/server.js · src/app.js</small></div>
-      <div class="chip live"><b>Middleware</b><small>express.json · requireRole · error handler</small></div>
-      <div class="chip sim"><b>Login</b><small>fakeUser headers, local only</small></div>
-      <div class="chip live"><b>Issue routes</b><small>routes/issueRoutes.js · 6 endpoints</small></div>
-      <div class="chip live"><b>Issue controller</b><small>controllers/issueController.js</small></div>
-      <div class="chip live"><b>Services and utilities</b><small>issueRules · errors · issueEvents</small></div>
-      <div class="chip plan"><b>Auth and reservations</b><small>routes, controllers, services, holiday service, logger, helmet</small></div>
+      <div class="chip live"><b>Middleware</b><small>helmet · logRequests · express.json · loadUser · requireRole · error handler</small></div>
+      <div class="chip live"><b>Routes and controllers</b><small>auth · computers · reservations · holidays · issues</small></div>
+      <div class="chip live"><b>Login</b><small>services/sessions.js · utils/passwords.js (scrypt)</small></div>
+      <div class="chip live"><b>Rules</b><small>authRules · reservationRules · issueRules</small></div>
+      <div class="chip live"><b>Holiday service</b><small>services/holidayService.js</small></div>
+      <div class="chip live"><b>Utilities</b><small>logger · time · errors · issueEvents</small></div>
       </div>
     </section>
-    <p class="link">↕ SQL queries (planned)</p>
+    <p class="link">↕ SQL queries in src/db/ · node:sqlite</p>
     <section class="layer gold">
-      <h3>Data<small>SQLite</small></h3>
+      <h3>Data<small>SQLite file, data/lab.db</small></h3>
       <div class="chips">
-      <div class="chip sim"><b>issues</b><small>kept in memory today</small></div>
-      <div class="chip plan"><b>users</b><small>students and staff</small></div>
-      <div class="chip plan"><b>sessions</b><small>login sessions</small></div>
-      <div class="chip plan"><b>computers</b><small>lab computers</small></div>
-      <div class="chip plan"><b>reservations</b><small>date and time slots</small></div>
+      <div class="chip live"><b>issues</b><small>reports and their status</small></div>
+      <div class="chip live"><b>users</b><small>students and staff</small></div>
+      <div class="chip live"><b>sessions</b><small>login sessions</small></div>
+      <div class="chip live"><b>computers</b><small>lab computers</small></div>
+      <div class="chip live"><b>reservations</b><small>date and time slots</small></div>
       </div>
     </section>
-    <p class="link">↕ server-side fetch() with timeout and cache · HTTPS · JSON</p>
+    <p class="link">↕ server-side fetch() with a 5-second timeout and a cache per year · HTTPS · JSON</p>
     <section class="layer ">
       <h3>External APIs and payments<small></small></h3>
       <div class="chips">
-      <div class="chip plan"><b>Nager.Date holidays</b><small>api/v4/Holidays/PH/{year}</small></div>
+      <div class="chip live"><b>Nager.Date holidays</b><small>api/v4/Holidays/PH/{year}</small></div>
       <div class="chip "><b>Payments</b><small>none in this system</small></div>
       </div>
     </section>
 
   <h2 id="deploy">Build and deployment</h2>
-  <p>There is no build step. npm start runs npm install first (prestart), then the server.</p>
+  <p>There is no build step. npm start first installs the packages and adds the sample data (prestart), then starts the server.</p>
   <div class="row">
     <div class="step live"><b>Local development</b><small>npm run dev · npm test</small></div>
     <div class="step live"><b>GitHub repository</b><small>git push · pull requests</small></div>
-    <div class="step plan"><b>Render</b><small>deploys from main</small></div>
-    <div class="step plan"><b>Live URL</b><small>sleeps when idle</small></div>
+    <div class="step live"><b>Render</b><small>deploys from main</small></div>
+    <div class="step live"><b>Live URL</b><small>computer-lab-reservation.onrender.com · sleeps when idle</small></div>
   </div>
 
   <h2 id="flows">Key runtime flows</h2>
   <div class="flows">
+    <article>
+      <h3>A student reserves a computer</h3>
+      <ol>
+        <li>The student submits the form; reservations.js calls POST /api/reservations.</li>
+        <li>loadUser reads the login cookie, and requireRole allows only students.</li>
+        <li>validateReservation checks the computer, date and times.</li>
+        <li>getHolidays asks Nager.Date. A holiday is refused. If the service is down, the reservation is marked “Holiday check unavailable”.</li>
+        <li>reservationStore.js refuses an overlap (409) or saves the reservation (201).</li>
+        <li>The page reloads the student’s reservations.</li>
+      </ol>
+    </article>
     <article>
       <h3>A student reports an issue</h3>
       <ol>
         <li>The student submits the form; student.js calls POST /api/issues.</li>
         <li>requireRole allows only students.</li>
         <li>validateIssue checks the computer, category and description.</li>
-        <li>The issue is stored as Open and an issueEvents listener logs it.</li>
+        <li>The computer must exist. The issue is saved as Open, and an issueEvents listener logs it.</li>
         <li>The page reloads the student’s reports.</li>
       </ol>
     </article>
@@ -134,12 +145,10 @@
     </article>
   </div>
 
-  <h2 id="todo">Not built yet</h2>
+  <h2 id="todo">Limits and what is not built</h2>
   <ul>
-    <li>Real login (today’s is a local stand-in) and the SQLite database.</li>
-    <li>Reservations and the holiday check.</li>
-    <li>Deployment to Render.</li>
-    <li>Payments and email notices are not planned.</li>
+    <li>Data on the live site is temporary. Render’s free service deletes the SQLite file when it restarts, deploys or sleeps, and only the sample data comes back.</li>
+    <li>Not included: payments, email notices, approval of reservations and file uploads.</li>
   </ul>
 </body>
 </html>
