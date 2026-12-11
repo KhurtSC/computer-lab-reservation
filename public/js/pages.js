@@ -19,3 +19,12 @@ export function pageName(path) {
   if (!/^[a-z-]+(\.html)?$/.test(name)) return null;
   return name.endsWith('.html') ? name : `${name}.html`;
 }
+
+// Where to go after logging in. next is the ?next= value, already checked by pageName.
+// Only go back to the page they wanted if their role may use it; otherwise a student who
+// clicked "All reservations" would land on a staff-only page.
+export function nextPageFor(next, role) {
+  if (!next) return HOME[role];
+  if (PAGES[next] && PAGES[next].role !== role) return HOME[role];
+  return next;
+}

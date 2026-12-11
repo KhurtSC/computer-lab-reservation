@@ -100,7 +100,7 @@ flowchart LR
 | npm and package.json | package.json: two dependencies, the scripts and the Node.js version. There are no devDependencies, because the testing tool is included in Node.js. |
 | Built-in modules | `fs` and `path`: src/utils/logger.js, setLogFile and log. `crypto`: src/utils/passwords.js, hashPassword. `events`: src/utils/issueEvents.js |
 | Web server and REST | src/server.js and src/app.js; src/routes/ |
-| Middleware | src/middleware/auth.js, loadUser and requireRole; src/middleware/logRequests.js, logRequests; `helmet`, `express.json()` and the error handler in src/app.js |
+| Middleware | src/middleware/auth.js, loadUser and requireRole; src/middleware/logRequests.js, logRequests; src/middleware/pageGuard.js, guardPages (sends logged-out visitors from a protected page to the login page); `helmet`, `express.json()` and the error handler in src/app.js |
 | Git and GitHub | Feature branches and [pull requests](https://github.com/KhurtSC/computer-lab-reservation/pulls?q=is%3Apr) |
 
 ## Endpoints
@@ -240,7 +240,7 @@ erDiagram
 | Staff | `staff01` to `staff20` | `LabSample2026` |
 
 ## Testing
-Run `npm test`. The 121 tests need no internet, and use a temporary database in memory. The holiday API is replaced by a fake one.
+Run `npm test`. The 137 tests need no internet, and use a temporary database in memory. The holiday API is replaced by a fake one.
 
 | File | What it checks |
 |---|---|
@@ -252,6 +252,8 @@ Run `npm test`. The 121 tests need no internet, and use a temporary database in 
 | test/holidayService.test.js | Holiday API with a fake fetch: success, cache, timeout, errors |
 | test/issueApi.test.js | Issue endpoints: 200, 201, 204, 400, 401, 403, 404 |
 | test/issueRules.test.js | Issue rules: accepted, rejected and boundary cases |
+| test/pageGuard.test.js | Protected pages: logged-out visitors are sent to login, logged-in users and public pages are not |
+| test/pages.test.js | Page names from ?next= and where each role goes after logging in: accepted, rejected and boundary cases |
 | test/logger.test.js | The log file: one line per message, and a file that cannot be written does not stop the app |
 | test/reservationApi.test.js | Reservation endpoints: 200, 201, 204, 400, 401, 403, 404, 409, and two requests at the same moment |
 | test/reservationRules.test.js | Every reservation rule: accepted, rejected and boundary cases |
