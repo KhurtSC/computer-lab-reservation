@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap brand">
+      <span class="crest" aria-hidden="true">CL</span>
+      <p><strong>Computer Laboratory</strong><span>Report and Respond</span></p>
+    </div>
+    <nav aria-label="Main">
+      <div class="wrap">
+        <a href="index.html">Home</a>
+        <a href="student.html">Report an issue</a>
+        <a href="staff.html">Lab issues</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="page-title">
+      <h1>Register</h1>
+      <p>New accounts are for students. Lab staff accounts are set up by the laboratory.</p>
+    </div>
+
+    <form id="account" class="panel" data-action="/api/auth/register" data-busy="Creating your account…">
+      <label>Full name <input name="fullName" autocomplete="name" minlength="2" maxlength="80" required></label>
+      <label>Username <input name="username" autocomplete="username" autocapitalize="none" minlength="3" maxlength="30" required aria-describedby="username-hint"></label>
+      <p id="username-hint" class="hint">3 to 30 letters, numbers, dots or underscores.</p>
+      <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="100" required aria-describedby="password-hint"></label>
+      <p id="password-hint" class="hint">At least 8 characters.</p>
+      <label>Password again <input name="confirm" type="password" autocomplete="new-password" required></label>
+      <button>Create account</button>
+      <p id="message" role="status"></p>
+    </form>
+    <p class="switch">Already registered? <a href="login.html">Log in</a></p>
+  </main>
+
+  <footer>Computer Laboratory &middot; Usage Portal</footer>
+  <script type="module" src="js/account.js"></script>
+  <script type="module" src="js/nav.js"></script>
+</body>
+</html>

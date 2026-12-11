@@ -15,6 +15,7 @@ nav { background: var(--navy-dark); border-bottom: 1px solid var(--gold); }
 nav .wrap { display: flex; flex-wrap: wrap; }
 nav a { padding: 0.7rem 0.9rem; font-weight: 600; color: #dbe4f5; text-decoration: none; }
 nav a:hover { color: #fff; background: var(--navy); }
+nav .account-link { margin-left: auto; }
 nav a[aria-current="page"] { color: var(--navy-dark); background: var(--gold); }
 
 /* Page */

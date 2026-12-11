@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap brand">
+      <span class="crest" aria-hidden="true">CL</span>
+      <p><strong>Computer Laboratory</strong><span>Report and Respond</span></p>
+    </div>
+    <nav aria-label="Main">
+      <div class="wrap">
+        <a href="index.html">Home</a>
+        <a href="student.html">Report an issue</a>
+        <a href="staff.html">Lab issues</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="page-title">
+      <h1>Log in</h1>
+      <p>Use your computer laboratory account.</p>
+    </div>
+
+    <form id="account" class="panel" data-action="/api/auth/login" data-busy="Logging in…">
+      <label>Username <input name="username" autocomplete="username" autocapitalize="none" maxlength="30" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" maxlength="100" required></label>
+      <button>Log in</button>
+      <p id="message" role="status"></p>
+    </form>
+    <p class="switch">No account yet? <a href="register.html">Register as a student</a></p>
+  </main>
+
+  <footer>Computer Laboratory &middot; Usage Portal</footer>
+  <script type="module" src="js/account.js"></script>
+  <script type="module" src="js/nav.js"></script>
+</body>
+</html>

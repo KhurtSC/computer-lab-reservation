@@ -1,12 +1,9 @@
-// The x- headers are the temporary login. Remove them when real login exists.
+// The login cookie is sent by the browser, so no login details are needed here.
+// The role is not used any more. It stays so that every api() call keeps working.
 export async function api(path, role, { method = 'GET', body } = {}) {
   const response = await fetch(path, {
     method,
-    headers: {
-      'Content-Type': 'application/json',
-      'x-user-id': role === 'staff' ? '100' : '1',
-      'x-role': role,
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: body && JSON.stringify(body),
   });
   if (response.status === 204) return null;
