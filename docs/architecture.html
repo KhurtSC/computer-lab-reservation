@@ -30,21 +30,21 @@
   <h2>Layers</h2>
   <h3>1. Users</h3>
   <div class="row"><div class="box live">Student</div><div class="box live">Lab staff</div></div>
-  <p class="link">↓ use a web browser</p>
-  <h3>2. Hosting and external services</h3>
+  <p class="link">↓ web browser</p>
+  <h3>2. Hosting and delivery</h3>
   <div class="row"><div class="box plan">Render web service</div><div class="box live">GitHub repository</div></div>
-  <p class="link">↓ serves pages</p>
-  <h3>3. Frontend (HTML, CSS, JavaScript)</h3>
+  <p class="link">↓ HTTPS (planned; HTTP on localhost today)</p>
+  <h3>3. Frontend: HTML, CSS, JavaScript, no UI libraries</h3>
   <div class="row"><div class="box live">Issue report and staff pages</div><div class="box live">Compare and architecture pages</div><div class="box plan">Login and reservation pages</div></div>
-  <p class="link">↓ JSON over the REST API</p>
-  <h3>4. Backend (Node.js, Express)</h3>
-  <div class="row"><div class="box live">Issue routes, controller and rules</div><div class="box live">Role check and error handler</div><div class="box sim">Login (temporary headers)</div><div class="box plan">Reservation routes</div></div>
-  <p class="link">↓ reads and writes</p>
+  <p class="link">↓ REST API · JSON</p>
+  <h3>4. Backend: Express app on Node.js</h3>
+  <div class="row"><div class="box live">Middleware: JSON parser, static files, role check, error handler</div><div class="box live">Issue routes, controller and rules service</div><div class="box sim">Login (temporary headers)</div><div class="box plan">Auth, reservation and holiday routes and services; logger; helmet</div></div>
+  <p class="link">↓ SQL queries (planned)</p>
   <h3>5. Data</h3>
-  <div class="row"><div class="box sim">Issues kept in memory</div><div class="box plan">Neon PostgreSQL</div></div>
-  <p class="link">↓ the backend requests holidays</p>
-  <h3>6. External APIs</h3>
-  <div class="row"><div class="box plan">Nager.Date holidays</div></div>
+  <div class="row"><div class="box sim">Issues kept in memory</div><div class="box plan">Neon PostgreSQL tables: users, sessions, computers, reservations, issues</div></div>
+  <p class="link">The backend, not the database, calls external APIs: HTTPS · JSON</p>
+  <h3>6. External APIs and payment provider</h3>
+  <div class="row"><div class="box plan">Nager.Date holidays</div><div class="box off">Payment provider: none, not part of this system</div></div>
 
   <h2>Build and deployment</h2>
   <div class="row">
