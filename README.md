@@ -7,10 +7,10 @@ Live site: not deployed yet.
 | Part | Used |
 |---|---|
 | Server | Node.js 24, Express 5, helmet |
-| Database | SQLite file for local use (built into Node.js); PostgreSQL on Neon for the live site, with the `pg` package |
+| Database | SQLite file for local use (built into Node.js); PostgreSQL on Render for the live site, with the `pg` package |
 | Pages | HTML, CSS and JavaScript, no framework |
 | Tests | `node:test`, built into Node.js |
-| Hosting | Render web service (planned) |
+| Hosting | Render web service and database (planned) |
 
 ## Install and run
 1. Run `npm install`.
@@ -29,7 +29,7 @@ Live site: not deployed yet.
 | Name | Purpose |
 |---|---|
 | `PORT` | Port of the server, 3000 if empty |
-| `DATABASE_URL` | `sqlite:data/lab.db` for a local file, or the Neon connection string |
+| `DATABASE_URL` | `sqlite:data/lab.db` for a local file, or the PostgreSQL URL from Render |
 | `SESSION_SECRET` | Long random text used to hash the login tokens. Changing it logs everyone out. |
 | `SEED_PASSWORD` | Password that `npm run seed` gives to every sample account |
 
@@ -73,15 +73,19 @@ Errors look like `{"error":"That username is already taken"}`: 400 for invalid i
 401 for a wrong login or no login, 403 when not allowed, 404 when not found and 409 for a taken username.
 
 ## Deployment
-1. In Neon, create a project and set its connection string as `DATABASE_URL` in your `.env`. Do not use SQLite on Render: its free plan deletes local files on every restart.
-2. Run `npm run seed` once from your computer.
-3. In Render, create a web service from this repository with build command `npm install` and start command `npm start`.
-4. In its Environment page, set `DATABASE_URL` and `SESSION_SECRET`. Render sets `PORT` and `NODE_ENV=production` itself.
-5. Open the live URL, log in, reserve a computer and check that a holiday is refused.
+The web service and the database both run on Render. Do not use SQLite there: the free
+plan deletes local files on every restart.
 
-Free-tier limits, checked December 11, 2026:
-- **[Render](https://render.com/docs/free):** the site sleeps after 15 minutes without visitors and takes about a minute to wake up. A workspace gets 750 hours a month. Files are lost on every restart, including `logs/requests.log`.
-- **[Neon](https://neon.com/docs/introduction/plans):** 1 GB of storage and 100 compute hours (CU-hours) a month per project. The database sleeps after 5 minutes, so the next request is slower.
+1. In Render, choose New > Postgres and create a database on the Free plan.
+2. From its Connect menu, copy the External URL into `DATABASE_URL` in your `.env`, and add `?sslmode=require` to the end.
+3. Run `npm run seed` once from your computer, then change `DATABASE_URL` back to SQLite.
+4. Choose New > Web Service and select this repository. Use the same region as the database, build command `npm install` and start command `npm start`.
+5. In its Environment page, set `DATABASE_URL` (the Internal URL), `SESSION_SECRET` and `NODE_VERSION` (24). Render sets `PORT` and `NODE_ENV=production` itself.
+6. Open the live URL, log in, reserve a computer and check that a holiday is refused.
+
+[Free-tier limits](https://render.com/docs/free), checked December 11, 2026:
+- **Web service:** sleeps after 15 minutes without visitors and takes about a minute to wake up. A workspace gets 750 hours a month. Files are lost on every restart, including `logs/requests.log`.
+- **Database:** 1 GB of storage, no backups and one free database per workspace. It expires 30 days after it is created, and is deleted 14 days later unless it is upgraded.
 
 ## Architecture
 See [docs/architecture.html](docs/architecture.html).
@@ -98,7 +102,7 @@ flowchart LR
             F -->|JSON requests| B
         end
 
-        D[("Neon PostgreSQL")]
+        D[("Render PostgreSQL")]
         H["Nager.Date API"]
 
         U -->|web browser| F

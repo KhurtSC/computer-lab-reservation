@@ -1,7 +1,7 @@
 // The shared database connection. Only server.js and seed.js import this,
 // so the tests never touch the real database. DATABASE_URL chooses the database:
 //   sqlite:data/lab.db   a file on this computer
-//   postgresql://...     Neon, for the live site
+//   postgresql://...     Render PostgreSQL, for the live site
 import pg from 'pg';
 import { requireEnv } from '../utils/env.js';
 
@@ -12,7 +12,8 @@ export const usesSqlite = url.startsWith(SQLITE);
 
 function createPostgresPool() {
   const postgres = new pg.Pool({ connectionString: url });
-  // Neon closes idle connections. Without this listener, that would stop the server.
+  // The database can close idle connections, such as when Render restarts it.
+  // Without this listener, that would stop the server.
   postgres.on('error', (error) => {
     console.error('Idle database connection closed:', error.message);
   });
