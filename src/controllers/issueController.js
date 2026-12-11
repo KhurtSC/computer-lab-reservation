@@ -1,4 +1,4 @@
-import * as store from '../db/issueStore.js';
+import * as memoryStore from '../db/issueStore.js';
 import {
   validateIssue,
   checkStatusChange,
@@ -7,8 +7,16 @@ import {
 import { HttpError } from '../utils/errors.js';
 import { issueEvents } from '../utils/issueEvents.js';
 
+let store = memoryStore;
+
+// src/server.js calls this to switch from memory to PostgreSQL.
+export function setIssueStore(newStore) {
+  store = newStore;
+}
+
 async function findOr404(id) {
-  const issue = await store.findIssue(Number(id));
+  // Ids are whole numbers, so anything else cannot exist.
+  const issue = /^\d{1,9}$/.test(id) && (await store.findIssue(Number(id)));
   if (!issue) throw new HttpError(404, 'Issue not found');
   return issue;
 }
