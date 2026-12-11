@@ -64,7 +64,7 @@
       <div class="chip live"><b>Login and register</b><small>login.html · register.html · js/auth.js</small></div>
       <div class="chip live"><b>Reservation pages</b><small>reservations.html · staff-reservations.html</small></div>
       <div class="chip live"><b>Issue pages</b><small>student.html · staff.html</small></div>
-      <div class="chip live"><b>Shared scripts</b><small>js/api.js · js/session.js</small></div>
+      <div class="chip live"><b>Shared scripts</b><small>js/api.js · js/session.js · js/pages.js (which pages need which role)</small></div>
       <div class="chip live"><b>Compare and architecture</b><small>compare.html · architecture.html</small></div>
       </div>
     </section>
@@ -73,7 +73,7 @@
       <h3>Backend<small>Node.js · Express</small></h3>
       <div class="chips">
       <div class="chip live"><b>Server and app</b><small>src/server.js · src/app.js</small></div>
-      <div class="chip live"><b>Middleware</b><small>helmet · logRequests · express.json · loadUser · requireRole · error handler</small></div>
+      <div class="chip live"><b>Middleware</b><small>helmet · logRequests · express.json · guardPages (logged-out visitors on a protected page go to login) · loadUser · requireRole · error handler</small></div>
       <div class="chip live"><b>Routes and controllers</b><small>auth · computers · reservations · holidays · issues</small></div>
       <div class="chip live"><b>Login</b><small>services/sessions.js · utils/passwords.js (scrypt)</small></div>
       <div class="chip live"><b>Rules</b><small>authRules · reservationRules · issueRules</small></div>
