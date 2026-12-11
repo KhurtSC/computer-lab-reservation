@@ -31,4 +31,48 @@ flowchart TB
     class D,H planned
 ```
 
-Green: built. Blue dashed: planned. Render deployment and real login are not done yet.
+## Issue reporting features
+Students report computer problems and see their own reports. Lab staff see all
+reports, move them from Open to In progress to Resolved, delete them and view totals.
+
+## Issue endpoints
+| Method and path | Description | Request body | Sample response | Role |
+|---|---|---|---|---|
+| GET /api/issues | List issues | none | `[{"id":1,"status":"Open"}]` | Student (own), staff |
+| GET /api/issues/:id | One issue | none | `{"id":1,"status":"Open"}` | Owner, staff |
+| POST /api/issues | Report | `{"computerId":3,"category":"hardware","description":"No power"}` | 201 `{"id":1,"status":"Open"}` | Student |
+| PUT /api/issues/:id | Change status | `{"status":"In progress"}` | `{"id":1,"status":"In progress"}` | Staff |
+| DELETE /api/issues/:id | Delete | none | 204 | Staff |
+| GET /api/issues/summary | Totals | none | `{"Open":1,"In progress":0,"Resolved":0}` | Staff |
+
+Sample responses are shortened.
+
+## Course topics (issue feature)
+| Topic | File and function |
+|---|---|
+| Arrow functions, built-in methods | src/services/issueRules.js, countByStatus |
+| Callbacks | src/utils/issueEvents.js, "created" listener |
+| Promises (.then, .catch, .finally) | public/js/student.js, loadIssues |
+| async/await | src/controllers/issueController.js, create |
+| Error handling | issueRules.js, validateIssue; src/app.js error handler |
+| Middleware | src/middleware/auth.js, requireRole |
+| Built-in module (events) | src/utils/issueEvents.js |
+
+## AI slop comparison
+| Area | Slop version | Ours |
+|---|---|---|
+| Code structure | One file | Routes, controller, rules, data |
+| Readability | Short and clear | Clear, across several files |
+| Validation | Non-empty text only | Category, length, status order |
+| Error handling | Bad JSON and unknown IDs | Same, one error format |
+| Security | No login or roles | Role checks; login still temporary |
+| Performance | Not measured | Not measured |
+| Tests | 3 of 5 shared checks passed | 5 of 5 passed |
+| Documentation | A few comments | Comments and README |
+
+Screenshots: /compare
+
+## AI usage disclosure
+Claude helped plan and write the issue feature, tests, compare and architecture
+pages. Another AI tool (name: ____) redesigned our pages. An AI tool (name: ____)
+made the unreviewed slop version.

@@ -5,73 +5,141 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>System architecture</title>
   <style>
-    :root { color-scheme: light dark; --live: #15803d; --off: #6b7280; --sim: #d97706; --plan: #2563eb; }
-    body { font-family: system-ui, sans-serif; max-width: 55rem; margin: 0 auto; padding: 1rem; line-height: 1.5; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .box { flex: 1 1 12rem; border: 1px solid #888; border-left: 8px solid; border-radius: 0.4rem; padding: 0.6rem; }
-    .live { border-left-color: var(--live); }
-    .off { border-left-color: var(--off); }
-    .sim { border-left-color: var(--sim); }
-    .plan { border-left-color: var(--plan); }
-    .link { text-align: center; margin: 0.4rem 0; }
-    h3 { margin-bottom: 0.4rem; }
+    :root { color-scheme: light dark; }
+    body { margin: 0 auto; max-width: 68rem; padding: 1rem; font-family: system-ui, sans-serif; line-height: 1.5; background: light-dark(#f6f8fb, #11151c); color: light-dark(#14213d, #e6eaf0); }
+    h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.15; }
+    h2 { margin-top: 2.5rem; }
+    small { display: block; font-weight: 400; opacity: 0.8; }
+    nav, .row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    nav a, .pill { border: 1px solid #8886; border-radius: 2rem; padding: 0.3rem 0.9rem; color: inherit; }
+    .layer { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; border: 1px solid #8886; border-radius: 0.6rem; padding: 0.8rem; }
+    .layer h3 { margin: 0; font-size: 1rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; align-content: start; }
+    .chip, .step { border-radius: 0.5rem; padding: 0.5rem 0.8rem; background: #8882; overflow-wrap: anywhere; }
+    .blue .chip { background: #3b82f633; } .green .chip { background: #22c55e2e; }
+    .orange .chip { background: #f9731630; } .gold .chip { background: #eab3082e; }
+    .live b::before, .sim b::before, .plan b::before, .off b::before { content: "● "; }
+    .live b::before { color: #16a34a; } .off b::before { color: #d97706; }
+    .sim b::before { color: #3b82f6; } .plan b::before { color: #db2777; }
+    .link { margin: 0.4rem 0 0.4rem 1rem; font-family: monospace; }
+    .step { flex: 1 1 12rem; border: 1px solid #8886; }
+    .flows { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
+    .flows article { border: 1px solid #8886; border-radius: 0.6rem; padding: 0 1rem; }
+    @media (max-width: 40rem) { .layer { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <h1>Computer Lab Reservation and Issue Reporting</h1>
-  <p>Students reserve lab computers and report problems. Lab staff manage both.</p>
+  <h1>Computer Lab System Architecture</h1>
+  <p>Students reserve lab computers and report problems, and lab staff manage both. It is a Node.js and Express server with a JSON REST API and plain HTML, CSS and JavaScript pages. Issue reporting works today; reservations, login, the database and deployment are still being built.</p>
   <div class="row">
-    <div class="box live">Live: working in the code</div>
-    <div class="box off">Inactive: built, switched off</div>
-    <div class="box sim">Simulated: temporary stand-in</div>
-    <div class="box plan">Planned: not built yet</div>
+    <span class="pill live"><b>Live</b> built and running</span>
+    <span class="pill off"><b>Inactive</b> set up, not switched on</span>
+    <span class="pill sim"><b>Simulated</b> temporary stand-in</span>
+    <span class="pill plan"><b>Planned</b> not built yet</span>
+  </div>
+  <p></p>
+  <nav><a href="#layers">Layers</a><a href="#deploy">Build and deployment</a><a href="#flows">Runtime flows</a><a href="#todo">Not built yet</a></nav>
+
+  <h2 id="layers">Layers</h2>
+    <section class="layer ">
+      <h3>Users<small>browser on phone or PC</small></h3>
+      <div class="chips">
+      <div class="chip live"><b>Student</b><small>reports and views own issues</small></div>
+      <div class="chip live"><b>Lab staff</b><small>updates and deletes issues</small></div>
+      </div>
+    </section>
+    <p class="link">↕ HTTP on localhost today · HTTPS once deployed</p>
+    <section class="layer blue">
+      <h3>Hosting and delivery<small>free tier</small></h3>
+      <div class="chips">
+      <div class="chip plan"><b>Render web service</b><small>npm start · PORT from env</small></div>
+      <div class="chip live"><b>Static files</b><small>express.static · public/</small></div>
+      <div class="chip live"><b>GitHub repository</b><small>source and pull requests</small></div>
+      </div>
+    </section>
+    <p class="link">↕ GET pages · fetch('/api/…') · JSON</p>
+    <section class="layer green">
+      <h3>Frontend<small>HTML, CSS, ES modules · no UI libraries</small></h3>
+      <div class="chips">
+      <div class="chip live"><b>Report page</b><small>student.html · js/student.js</small></div>
+      <div class="chip live"><b>Staff page</b><small>staff.html · js/staff.js</small></div>
+      <div class="chip live"><b>API helper</b><small>js/api.js</small></div>
+      <div class="chip live"><b>Compare and architecture</b><small>compare.html · architecture.html</small></div>
+      <div class="chip plan"><b>Login and reservations</b><small>pages by role</small></div>
+      </div>
+    </section>
+    <p class="link">↕ HTTP request → middleware → route → controller</p>
+    <section class="layer orange">
+      <h3>Backend<small>Node.js · Express</small></h3>
+      <div class="chips">
+      <div class="chip live"><b>Server and app</b><small>src/server.js · src/app.js</small></div>
+      <div class="chip live"><b>Middleware</b><small>express.json · requireRole · error handler</small></div>
+      <div class="chip sim"><b>Login</b><small>fakeUser headers, local only</small></div>
+      <div class="chip live"><b>Issue routes</b><small>routes/issueRoutes.js · 6 endpoints</small></div>
+      <div class="chip live"><b>Issue controller</b><small>controllers/issueController.js</small></div>
+      <div class="chip live"><b>Services and utilities</b><small>issueRules · errors · issueEvents</small></div>
+      <div class="chip plan"><b>Auth and reservations</b><small>routes, controllers, services, holiday service, logger, helmet</small></div>
+      </div>
+    </section>
+    <p class="link">↕ SQL queries (planned)</p>
+    <section class="layer gold">
+      <h3>Data<small>Neon PostgreSQL</small></h3>
+      <div class="chips">
+      <div class="chip sim"><b>issues</b><small>kept in memory today</small></div>
+      <div class="chip plan"><b>users</b><small>students and staff</small></div>
+      <div class="chip plan"><b>sessions</b><small>login sessions</small></div>
+      <div class="chip plan"><b>computers</b><small>lab computers</small></div>
+      <div class="chip plan"><b>reservations</b><small>date and time slots</small></div>
+      </div>
+    </section>
+    <p class="link">↕ server-side fetch() with timeout and cache · HTTPS · JSON</p>
+    <section class="layer ">
+      <h3>External APIs and payments<small></small></h3>
+      <div class="chips">
+      <div class="chip plan"><b>Nager.Date holidays</b><small>api/v4/Holidays/PH/{year}</small></div>
+      <div class="chip "><b>Payments</b><small>none in this system</small></div>
+      </div>
+    </section>
+
+  <h2 id="deploy">Build and deployment</h2>
+  <p>There is no build step. npm start runs npm install first (prestart), then the server.</p>
+  <div class="row">
+    <div class="step live"><b>Local development</b><small>npm run dev · npm test</small></div>
+    <div class="step live"><b>GitHub repository</b><small>git push · pull requests</small></div>
+    <div class="step plan"><b>Render</b><small>deploys from main</small></div>
+    <div class="step plan"><b>Live URL</b><small>sleeps when idle</small></div>
   </div>
 
-  <h2>Layers</h2>
-  <h3>1. Users</h3>
-  <div class="row"><div class="box live">Student</div><div class="box live">Lab staff</div></div>
-  <p class="link">↓ web browser</p>
-  <h3>2. Hosting and delivery</h3>
-  <div class="row"><div class="box plan">Render web service</div><div class="box live">GitHub repository</div></div>
-  <p class="link">↓ HTTPS (planned; HTTP on localhost today)</p>
-  <h3>3. Frontend: HTML, CSS, JavaScript, no UI libraries</h3>
-  <div class="row"><div class="box live">Issue report and staff pages</div><div class="box live">Compare and architecture pages</div><div class="box plan">Login and reservation pages</div></div>
-  <p class="link">↓ REST API · JSON</p>
-  <h3>4. Backend: Express app on Node.js</h3>
-  <div class="row"><div class="box live">Middleware: JSON parser, static files, role check, error handler</div><div class="box live">Issue routes, controller and rules service</div><div class="box sim">Login (temporary headers)</div><div class="box plan">Auth, reservation and holiday routes and services; logger; helmet</div></div>
-  <p class="link">↓ SQL queries (planned)</p>
-  <h3>5. Data</h3>
-  <div class="row"><div class="box sim">Issues kept in memory</div><div class="box plan">Neon PostgreSQL tables: users, sessions, computers, reservations, issues</div></div>
-  <p class="link">The backend, not the database, calls external APIs: HTTPS · JSON</p>
-  <h3>6. External APIs and payment provider</h3>
-  <div class="row"><div class="box plan">Nager.Date holidays</div><div class="box off">Payment provider: none, not part of this system</div></div>
-
-  <h2>Build and deployment</h2>
-  <div class="row">
-    <div class="box live">1. Local development</div>
-    <div class="box live">2. Push to GitHub</div>
-    <div class="box plan">3. Render deploys</div>
-    <div class="box plan">4. Live URL</div>
+  <h2 id="flows">Key runtime flows</h2>
+  <div class="flows">
+    <article>
+      <h3>A student reports an issue</h3>
+      <ol>
+        <li>The student submits the form; student.js calls POST /api/issues.</li>
+        <li>requireRole allows only students.</li>
+        <li>validateIssue checks the computer, category and description.</li>
+        <li>The issue is stored as Open and an issueEvents listener logs it.</li>
+        <li>The page reloads the student’s reports.</li>
+      </ol>
+    </article>
+    <article>
+      <h3>Staff update an issue</h3>
+      <ol>
+        <li>The staff page calls GET /api/issues and /api/issues/summary.</li>
+        <li>Staff press Mark In progress or Mark Resolved.</li>
+        <li>The page calls PUT /api/issues/:id.</li>
+        <li>checkStatusChange allows only one step forward.</li>
+        <li>The list and totals refresh.</li>
+      </ol>
+    </article>
   </div>
 
-  <h2>Runtime flows</h2>
-  <h3>Reporting an issue</h3>
-  <ol>
-    <li>A student fills in the form and sends it.</li>
-    <li>The page calls POST /api/issues.</li>
-    <li>The server checks the role and validates the report.</li>
-    <li>The issue is saved as Open (in memory for now).</li>
-    <li>An event logs it, and the page refreshes the student’s list.</li>
-  </ol>
-  <h3>Reserving a computer (planned)</h3>
-  <ol>
-    <li>A student chooses a computer, date and time.</li>
-    <li>The page calls POST /api/reservations.</li>
-    <li>The server checks the rules, holidays and overlaps.</li>
-    <li>The reservation is saved, or an error is returned.</li>
-  </ol>
-
-  <h2>Not built yet</h2>
-  <p>Real login, database, reservations, holiday check and deployment. Payments and email notices are not part of this system.</p>
+  <h2 id="todo">Not built yet</h2>
+  <ul>
+    <li>Real login (today’s is a local stand-in) and the Neon database.</li>
+    <li>Reservations and the holiday check.</li>
+    <li>Deployment to Render.</li>
+    <li>Payments and email notices are not planned.</li>
+  </ul>
 </body>
 </html>
