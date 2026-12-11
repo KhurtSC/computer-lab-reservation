@@ -1,6 +1,6 @@
 // Used by both login.html and register.html.
 import { api } from './api.js';
-import { HOME, PAGES, pageName } from './pages.js';
+import { PAGES, nextPageFor, pageName } from './pages.js';
 import './session.js';
 
 const form = document.querySelector('#auth');
@@ -12,14 +12,6 @@ const isRegister = form.dataset.url.endsWith('/register');
 // so a link cannot use our login to send people to another website.
 const next = pageName(new URLSearchParams(location.search).get('next'));
 const wanted = next && PAGES[next]; // { role, title } when it was a protected page
-
-// Go back to the page they wanted, but only if their account may use it.
-// Otherwise a student who clicked "All reservations" would land on a staff-only page.
-function nextPage(role) {
-  if (!next) return HOME[role];
-  if (wanted && wanted.role !== role) return HOME[role];
-  return next;
-}
 
 // Tell the visitor why they are here, above the form.
 function showReason() {
@@ -54,7 +46,7 @@ form.addEventListener('submit', async (event) => {
   try {
     const body = Object.fromEntries(new FormData(form));
     const user = await api(form.dataset.url, { method: 'POST', body });
-    location.href = nextPage(user.role);
+    location.href = nextPageFor(next, user.role);
   } catch (error) {
     message.textContent = error.message;
     button.disabled = false;

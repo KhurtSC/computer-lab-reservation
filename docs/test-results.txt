@@ -1,187 +1,222 @@
-✔ serves the home page (249.9346ms)
-✔ returns a JSON 404 for an unknown route (39.8785ms)
-✔ serves the compare page (24.9912ms)
-✔ serves the architecture page (21.5228ms)
+(node:17) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ serves the home page (77.549609ms)
+✔ returns a JSON 404 for an unknown route (25.724964ms)
+✔ serves the compare page (33.137188ms)
+✔ serves the architecture page (17.5135ms)
+(node:18) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 ▶ POST /api/auth/register
-  ✔ creates a student and logs in, without sending the hash (467.1615ms)
-  ✔ a taken username returns 409, in any letter case (182.8688ms)
-  ✔ bad input and a missing body return 400 (26.8555ms)
-✔ POST /api/auth/register (764.7913ms)
+  ✔ creates a student and logs in, without sending the hash (757.597523ms)
+  ✔ a taken username returns 409, in any letter case (91.360829ms)
+  ✔ bad input and a missing body return 400 (5.678873ms)
+✔ POST /api/auth/register (896.404268ms)
 ▶ POST /api/auth/login
-  ✔ sets a cookie that page scripts cannot read (69.5091ms)
-  ✔ behind HTTPS, as on Render, the cookie is Secure (69.5488ms)
-  ✔ a wrong username and a wrong password give the same 401 (82.747ms)
-✔ POST /api/auth/login (222.5959ms)
+  ✔ sets a cookie that page scripts cannot read (52.598205ms)
+  ✔ behind HTTPS, as on Render, the cookie is Secure (48.401616ms)
+  ✔ a wrong username and a wrong password give the same 401 (47.334064ms)
+✔ POST /api/auth/login (148.947719ms)
 ▶ sessions
-  ✔ after logging out, the old cookie no longer works (108.5613ms)
-  ✔ no cookie, an invented cookie and the old test headers return 401 (31.1342ms)
-  ✔ an expired session does not work (0.8145ms)
-✔ sessions (141.1348ms)
+  ✔ after logging out, the old cookie no longer works (70.968728ms)
+  ✔ no cookie, an invented cookie and the old test headers return 401 (39.462556ms)
+  ✔ an expired session does not work (0.503001ms)
+✔ sessions (111.2306ms)
 ▶ GET /api/computers
-  ✔ returns the 40 computers to a logged-in user only (86.1451ms)
-✔ GET /api/computers (86.5196ms)
-✔ helmet sets security headers (3.5501ms)
+  ✔ returns the 40 computers to a logged-in user only (67.218196ms)
+✔ GET /api/computers (67.398358ms)
+✔ helmet sets security headers (9.536237ms)
 ▶ validateRegistration
-  ✔ cleans the input and always makes a student (6.6448ms)
-  ✔ accepts the shortest and longest allowed values (1.236ms)
-  ✔ rejects a short username (2.4747ms)
-  ✔ rejects a long username (0.6202ms)
-  ✔ rejects a username with a space (1.8775ms)
-  ✔ rejects a username with HTML (0.6091ms)
-  ✔ rejects an empty name (0.5191ms)
-  ✔ rejects a long name (0.6132ms)
-  ✔ rejects a short password (0.5945ms)
-  ✔ rejects a long password (1.3664ms)
-  ✔ rejects a password that is not text (0.5695ms)
-✔ validateRegistration (24.7043ms)
+  ✔ cleans the input and always makes a student (2.32881ms)
+  ✔ accepts the shortest and longest allowed values (0.270388ms)
+  ✔ rejects a short username (0.716242ms)
+  ✔ rejects a long username (0.103874ms)
+  ✔ rejects a username with a space (0.074818ms)
+  ✔ rejects a username with HTML (0.141881ms)
+  ✔ rejects an empty name (0.074774ms)
+  ✔ rejects a long name (0.064777ms)
+  ✔ rejects a short password (0.111386ms)
+  ✔ rejects a long password (0.167807ms)
+  ✔ rejects a password that is not text (0.066892ms)
+✔ validateRegistration (6.753762ms)
 ▶ passwords
-  ✔ the hash hides the password and only the right password matches (357.794ms)
-  ✔ the same password gets a different hash each time (182.9398ms)
-✔ passwords (542.1811ms)
+  ✔ the hash hides the password and only the right password matches (133.526861ms)
+  ✔ the same password gets a different hash each time (88.097155ms)
+✔ passwords (221.916305ms)
+(node:42) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 ▶ seed
-  ✔ adds the sample data once, and running it again changes nothing (198.3665ms)
-  ✔ saves nothing when one step fails (238.1991ms)
-  ✔ students have ids 1 to 20 and every username is different (108.5656ms)
-  ✔ the sample issues and reservations follow our own rules (157.7691ms)
-✔ seed (709.4817ms)
+  ✔ adds the sample data once, and running it again changes nothing (82.917623ms)
+  ✔ saves nothing when one step fails (131.940042ms)
+  ✔ students have ids 1 to 20 and every username is different (61.485246ms)
+  ✔ the sample issues and reservations follow our own rules (87.804956ms)
+✔ seed (365.927536ms)
 ▶ reservations
-  ✔ are saved and read back with names and a real true or false (110.0908ms)
-  ✔ an overlap rejects with 409 when creating and editing (116.5742ms)
-  ✔ an unknown computer rejects with 400 (155.2628ms)
-✔ reservations (383.4152ms)
-✔ SQL typed by a user is saved as plain text (124.6475ms)
-✔ a taken username rejects with 409 (101.4658ms)
-✔ data in a file is still there after opening it again (248.9227ms)
-✔ a logged-in user gets the holidays (230.8487ms)
-✔ a bad or missing year returns 400 (80.2306ms)
-✔ no login returns 401 (16.2189ms)
-✔ when the holiday API is down, returns 503 with a friendly message (16.1629ms)
+  ✔ are saved and read back with names and a real true or false (64.576883ms)
+  ✔ an overlap rejects with 409 when creating and editing (73.292048ms)
+  ✔ an unknown computer rejects with 400 (67.926563ms)
+✔ reservations (206.236823ms)
+✔ SQL typed by a user is saved as plain text (79.222281ms)
+✔ a taken username rejects with 409 (65.879343ms)
+✔ data in a file is still there after opening it again (292.307229ms)
+(node:53) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a logged-in user gets the holidays (74.393609ms)
+✔ a bad or missing year returns 400 (30.084652ms)
+✔ no login returns 401 (10.02217ms)
+✔ when the holiday API is down, returns 503 with a friendly message (20.007074ms)
 ▶ getHolidays
-  ✔ resolves with the date and name of each holiday (174.415ms)
-  ✔ leaves out days that are not nationwide public holidays (3.3639ms)
-  ✔ calls the API once per year, then uses the cache (3.7196ms)
-  ✔ gives the request 5 seconds, and rejects with 503 on a timeout (4.0266ms)
-  ✔ rejects with 503 on a rate limit, a server error or a strange answer (9.3889ms)
-  ✔ does not cache a failure, so the next call tries again (3.3289ms)
-  ✔ rejects a bad year with 400 without calling the API (2.8975ms)
-  ✔ rejects with 400 when the API does not support the year (3.0598ms)
-✔ getHolidays (215.2835ms)
+  ✔ resolves with the date and name of each holiday (31.356624ms)
+  ✔ leaves out days that are not nationwide public holidays (0.653731ms)
+  ✔ calls the API once per year, then uses the cache (0.769761ms)
+  ✔ gives the request 5 seconds, and rejects with 503 on a timeout (1.074142ms)
+  ✔ rejects with 503 on a rate limit, a server error or a strange answer (0.93045ms)
+  ✔ does not cache a failure, so the next call tries again (0.752013ms)
+  ✔ rejects a bad year with 400 without calling the API (0.626244ms)
+  ✔ rejects with 400 when the API does not support the year (0.364709ms)
+✔ getHolidays (38.089647ms)
+(node:75) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 New hardware issue on computer 3
-✔ a student creates an issue (390.8507ms)
-✔ bad input returns 400 (31.0537ms)
-✔ an issue on a computer that does not exist returns 400 (19.6197ms)
-✔ a missing issue returns 404 (62.4405ms)
-✔ no login returns 401 (7.9916ms)
-✔ another student cannot view the issue (8.8949ms)
-✔ staff update, count and delete (39.178ms)
+✔ a student creates an issue (727.56245ms)
+✔ bad input returns 400 (6.619634ms)
+✔ an issue on a computer that does not exist returns 400 (6.515893ms)
+✔ a missing issue returns 404 (48.276718ms)
+✔ no login returns 401 (15.380885ms)
+✔ another student cannot view the issue (12.176168ms)
+✔ staff update, count and delete (18.838467ms)
 ▶ validateIssue
-  ✔ accepts a good report (2.6327ms)
-  ✔ rejects an unknown category (1.492ms)
-  ✔ accepts 500 characters but not 501 (0.7682ms)
-✔ validateIssue (9.0327ms)
+  ✔ accepts a good report (1.095769ms)
+  ✔ rejects an unknown category (0.584769ms)
+  ✔ accepts 500 characters but not 501 (0.287287ms)
+✔ validateIssue (3.179889ms)
 ▶ checkStatusChange
-  ✔ moves from Open to In progress (0.8055ms)
-  ✔ rejects skipping a step (0.6391ms)
-  ✔ rejects moving past Resolved (0.4463ms)
-✔ checkStatusChange (2.5868ms)
+  ✔ moves from Open to In progress (0.169046ms)
+  ✔ rejects skipping a step (0.119119ms)
+  ✔ rejects moving past Resolved (0.101704ms)
+✔ checkStatusChange (0.53125ms)
 ▶ countByStatus
-  ✔ counts each status (3.0266ms)
-  ✔ rejects a missing list (0.8068ms)
-  ✔ returns zeros for an empty list (0.4339ms)
-✔ countByStatus (4.8449ms)
-✔ does nothing until a log file is set (15.9843ms)
-✔ creates the folder and adds one line per message (32.5266ms)
-✔ a file that cannot be written does not stop the app (13.5449ms)
+  ✔ counts each status (1.273642ms)
+  ✔ rejects a missing list (0.242691ms)
+  ✔ returns zeros for an empty list (0.111039ms)
+✔ countByStatus (1.785972ms)
+✔ does nothing until a log file is set (3.219973ms)
+✔ creates the folder and adds one line per message (5.23385ms)
+✔ a file that cannot be written does not stop the app (1.70784ms)
+(node:100) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sends a logged-out visitor from reservations.html to the login page (55.972454ms)
+✔ sends a logged-out visitor from student.html to the login page (3.632578ms)
+✔ sends a logged-out visitor from staff-reservations.html to the login page (2.58354ms)
+✔ sends a logged-out visitor from staff.html to the login page (2.694932ms)
+✔ also guards the page when the .html is left off (2.730972ms)
+✔ sends the page to a logged-in user (24.747863ms)
+✔ still sends a page to the wrong role, so it can explain who the page is for (22.753841ms)
+✔ does not guard public pages or files (95.721777ms)
+✔ treats an expired or made-up session as logged out (2.99955ms)
+▶ pageName
+  ✔ accepts a page name with or without .html or a leading slash (1.100093ms)
+  ✔ rejects anything that could point to another website or folder (0.162012ms)
+  ✔ boundary: empty, missing and the bare root are not pages (0.179618ms)
+✔ pageName (2.615877ms)
+▶ nextPageFor
+  ✔ returns to the page the user wanted when their role may use it (0.21865ms)
+  ✔ sends the user to their own home page instead of the other role's page (0.11511ms)
+  ✔ boundary: with no ?next= page, each role goes to its home page (0.107788ms)
+  ✔ every home page belongs to its own role (0.133891ms)
+✔ nextPageFor (0.752753ms)
 ▶ POST /api/reservations
-  ✔ a student reserves a computer (174.8249ms)
-  ✔ bad input returns 400 (17.4402ms)
-  ✔ a missing body returns 400 (17.7305ms)
-  ✔ a holiday returns 400 (6.3713ms)
-  ✔ a taken computer returns 409, but the next hour is free (36.8137ms)
-  ✔ two students at the same moment: only one gets the computer (11.498ms)
-  ✔ when the holiday API is down, the reservation is saved and marked (9.208ms)
-  ✔ staff cannot reserve (4.7623ms)
-✔ POST /api/reservations (285.2804ms)
+  ✔ a student reserves a computer (252.543692ms)
+  ✔ bad input returns 400 (7.420745ms)
+  ✔ a missing body returns 400 (5.566599ms)
+  ✔ a holiday returns 400 (11.638458ms)
+  ✔ a taken computer returns 409, but the next hour is free (12.499291ms)
+  ✔ two students at the same moment: only one gets the computer (9.181819ms)
+  ✔ when the holiday API is down, the reservation is saved and marked (6.04247ms)
+  ✔ staff cannot reserve (3.545678ms)
+✔ POST /api/reservations (315.57499ms)
 ▶ GET /api/reservations
-  ✔ students see their own, staff see all with the newest first (47.4786ms)
-  ✔ only the owner and staff can view one (39.341ms)
-  ✔ an unknown id returns 404 (80.6577ms)
-  ✔ no login returns 401 (15.4148ms)
-✔ GET /api/reservations (183.5534ms)
+  ✔ students see their own, staff see all with the newest first (24.213043ms)
+  ✔ only the owner and staff can view one (24.129954ms)
+  ✔ an unknown id returns 404 (28.578336ms)
+  ✔ no login returns 401 (6.091458ms)
+✔ GET /api/reservations (83.39946ms)
 ▶ PUT /api/reservations/:id
-  ✔ the owner moves a reservation, even over its own old time (10.2455ms)
-  ✔ every rule is checked again (66.1272ms)
-  ✔ others and staff get 403, an unknown id gets 404 (54.6362ms)
-✔ PUT /api/reservations/:id (131.6455ms)
+  ✔ the owner moves a reservation, even over its own old time (8.258258ms)
+  ✔ every rule is checked again (17.299738ms)
+  ✔ others and staff get 403, an unknown id gets 404 (10.359465ms)
+✔ PUT /api/reservations/:id (36.217447ms)
 ▶ DELETE /api/reservations/:id
-  ✔ the owner and staff can delete, others cannot (86.9853ms)
-✔ DELETE /api/reservations/:id (87.3817ms)
+  ✔ the owner and staff can delete, others cannot (12.967969ms)
+✔ DELETE /api/reservations/:id (13.232122ms)
 ▶ validateReservation
-  ✔ accepts a good reservation and returns only the known fields (53.1304ms)
-  ✔ rejects a missing body (1.6347ms)
-  ✔ computer number must be a whole number from 1 (5.1998ms)
-  ✔ rejects a date or time that is not real (0.8999ms)
-  ✔ end must be after start (1.7662ms)
-  ✔ opens at exactly 07:00 (1.4664ms)
-  ✔ closes at exactly 19:00 (1.4376ms)
-  ✔ accepts 2 hours but not 2 hours and 1 minute (1.3487ms)
-  ✔ accepts today but not yesterday (1.9695ms)
-  ✔ today, the start time must not have passed in Manila (5.0654ms)
-  ✔ "today" is the Manila date when it is still yesterday in UTC (2.3122ms)
-  ✔ validation errors use status 400 (0.8114ms)
-✔ validateReservation (82.2846ms)
+  ✔ accepts a good reservation and returns only the known fields (16.301188ms)
+  ✔ rejects a missing body (0.563137ms)
+  ✔ computer number must be a whole number from 1 (0.615676ms)
+  ✔ rejects a date or time that is not real (0.261614ms)
+  ✔ end must be after start (0.371433ms)
+  ✔ opens at exactly 07:00 (0.429582ms)
+  ✔ closes at exactly 19:00 (0.413435ms)
+  ✔ accepts 2 hours but not 2 hours and 1 minute (0.479784ms)
+  ✔ accepts today but not yesterday (0.548857ms)
+  ✔ today, the start time must not have passed in Manila (0.750657ms)
+  ✔ "today" is the Manila date when it is still yesterday in UTC (1.504211ms)
+  ✔ validation errors use status 400 (0.323397ms)
+✔ validateReservation (24.111557ms)
 ▶ checkHoliday
-  ✔ accepts a normal day (0.9944ms)
-  ✔ rejects a holiday and names it (0.5016ms)
-  ✔ accepts the day after a holiday, and any day when the list is empty (0.5676ms)
-✔ checkHoliday (2.7005ms)
+  ✔ accepts a normal day (0.373236ms)
+  ✔ rejects a holiday and names it (0.152777ms)
+  ✔ accepts the day after a holiday, and any day when the list is empty (0.138756ms)
+✔ checkHoliday (0.83628ms)
 ▶ checkConflicts
-  ✔ accepts another student on another computer at the same time (0.7701ms)
-  ✔ rejects a computer that is already reserved (0.6134ms)
-  ✔ rejects a student who is already booked on another computer (0.5664ms)
-  ✔ accepts back-to-back reservations (0.4722ms)
-  ✔ editing ignores the reservation itself, but not the others (0.7014ms)
-✔ checkConflicts (3.7854ms)
+  ✔ accepts another student on another computer at the same time (0.26095ms)
+  ✔ rejects a computer that is already reserved (0.18926ms)
+  ✔ rejects a student who is already booked on another computer (0.207618ms)
+  ✔ accepts back-to-back reservations (0.147517ms)
+  ✔ editing ignores the reservation itself, but not the others (0.239784ms)
+✔ checkConflicts (1.302745ms)
 ▶ manilaNow
-  ✔ is 8 hours ahead of UTC (43.5537ms)
-  ✔ does not return the UTC date when Manila is already on the next day (1.0613ms)
-  ✔ changes to the next day at midnight in Manila, not in UTC (1.181ms)
-✔ manilaNow (49.844ms)
+  ✔ is 8 hours ahead of UTC (14.912774ms)
+  ✔ does not return the UTC date when Manila is already on the next day (0.45357ms)
+  ✔ changes to the next day at midnight in Manila, not in UTC (0.421805ms)
+✔ manilaNow (17.036003ms)
 ▶ isValidDate
-  ✔ accepts a real date (1.1547ms)
-  ✔ rejects wrong formats and wrong types (0.5491ms)
-  ✔ accepts February 29 only in a leap year (0.433ms)
-✔ isValidDate (2.6696ms)
+  ✔ accepts a real date (0.396222ms)
+  ✔ rejects wrong formats and wrong types (0.172596ms)
+  ✔ accepts February 29 only in a leap year (0.147153ms)
+✔ isValidDate (0.8987ms)
 ▶ isValidTime
-  ✔ accepts a real time (0.7113ms)
-  ✔ rejects wrong formats and wrong types (0.4355ms)
-  ✔ accepts 23:59 but not 24:00 or 09:60 (0.5041ms)
-✔ isValidTime (2.1943ms)
+  ✔ accepts a real time (0.203392ms)
+  ✔ rejects wrong formats and wrong types (0.230149ms)
+  ✔ accepts 23:59 but not 24:00 or 09:60 (0.117222ms)
+✔ isValidTime (0.679733ms)
 ▶ toMinutes
-  ✔ counts the minutes since midnight (1.0457ms)
-  ✔ rejects a missing time (4.6731ms)
-  ✔ midnight is 0 (0.4157ms)
-✔ toMinutes (7.2604ms)
+  ✔ counts the minutes since midnight (0.182137ms)
+  ✔ rejects a missing time (0.598551ms)
+  ✔ midnight is 0 (0.180798ms)
+✔ toMinutes (2.093695ms)
 ▶ overlaps
-  ✔ finds a partial overlap, in either order (0.6333ms)
-  ✔ finds a reservation inside another one (0.4242ms)
-  ✔ the same time on another date does not overlap (0.3365ms)
-  ✔ back-to-back is fine, one shared minute is not (0.4134ms)
-✔ overlaps (2.3845ms)
-ℹ tests 121
-ℹ suites 24
-ℹ pass 121
+  ✔ finds a partial overlap, in either order (0.218626ms)
+  ✔ finds a reservation inside another one (0.143391ms)
+  ✔ the same time on another date does not overlap (0.09614ms)
+  ✔ back-to-back is fine, one shared minute is not (0.107886ms)
+✔ overlaps (0.713194ms)
+ℹ tests 137
+ℹ suites 26
+ℹ pass 137
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3040.8894
+ℹ duration_ms 21548.546923
 ℹ start of coverage report
 ℹ ---------------------------------------------------------------------------
 ℹ file                       | line % | branch % | funcs % | uncovered lines
 ℹ ---------------------------------------------------------------------------
+ℹ public                     |        |          |         | 
+ℹ  js                        |        |          |         | 
+ℹ   pages.js                 | 100.00 |   100.00 |  100.00 | 
 ℹ src                        |        |          |         | 
-ℹ  app.js                    |  93.18 |    50.00 |  100.00 | 40-42
+ℹ  app.js                    |  93.62 |    50.00 |  100.00 | 43-45
 ℹ  controllers               |        |          |         | 
 ℹ   authController.js        | 100.00 |   100.00 |  100.00 | 
 ℹ   computerController.js    | 100.00 |   100.00 |  100.00 | 
@@ -199,6 +234,7 @@ New hardware issue on computer 3
 ℹ  middleware                |        |          |         | 
 ℹ   auth.js                  | 100.00 |   100.00 |  100.00 | 
 ℹ   logRequests.js           | 100.00 |   100.00 |  100.00 | 
+ℹ   pageGuard.js             | 100.00 |   100.00 |  100.00 | 
 ℹ  routes                    |        |          |         | 
 ℹ   authRoutes.js            | 100.00 |   100.00 |  100.00 | 
 ℹ   computerRoutes.js        | 100.00 |   100.00 |  100.00 | 
@@ -217,7 +253,24 @@ New hardware issue on computer 3
 ℹ   logger.js                | 100.00 |   100.00 |  100.00 | 
 ℹ   passwords.js             | 100.00 |   100.00 |  100.00 | 
 ℹ   time.js                  | 100.00 |   100.00 |  100.00 | 
+ℹ test                       |        |          |         | 
+ℹ  app.test.js               | 100.00 |   100.00 |  100.00 | 
+ℹ  authApi.test.js           | 100.00 |   100.00 |  100.00 | 
+ℹ  authRules.test.js         | 100.00 |   100.00 |  100.00 | 
+ℹ  database.test.js          | 100.00 |   100.00 |  100.00 | 
+ℹ  helpers                   |        |          |         | 
+ℹ   login.js                 | 100.00 |   100.00 |  100.00 | 
+ℹ  holidayApi.test.js        | 100.00 |   100.00 |  100.00 | 
+ℹ  holidayService.test.js    | 100.00 |   100.00 |  100.00 | 
+ℹ  issueApi.test.js          | 100.00 |   100.00 |  100.00 | 
+ℹ  issueRules.test.js        | 100.00 |   100.00 |  100.00 | 
+ℹ  logger.test.js            | 100.00 |   100.00 |  100.00 | 
+ℹ  pageGuard.test.js         | 100.00 |   100.00 |  100.00 | 
+ℹ  pages.test.js             | 100.00 |   100.00 |  100.00 | 
+ℹ  reservationApi.test.js    | 100.00 |   100.00 |  100.00 | 
+ℹ  reservationRules.test.js  | 100.00 |   100.00 |  100.00 | 
+ℹ  time.test.js              | 100.00 |   100.00 |  100.00 | 
 ℹ ---------------------------------------------------------------------------
-ℹ all files                  |  99.00 |    98.14 |   98.99 | 
+ℹ all files                  |  99.56 |    99.13 |   99.71 | 
 ℹ ---------------------------------------------------------------------------
 ℹ end of coverage report
