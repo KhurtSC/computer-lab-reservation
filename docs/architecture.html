@@ -64,7 +64,8 @@
       <div class="chip live"><b>Login and register</b><small>login.html · register.html · js/auth.js</small></div>
       <div class="chip live"><b>Reservation pages</b><small>reservations.html · staff-reservations.html</small></div>
       <div class="chip live"><b>Issue pages</b><small>student.html · staff.html</small></div>
-      <div class="chip live"><b>Shared scripts</b><small>js/api.js · js/session.js · js/pages.js (which pages need which role)</small></div>
+      <div class="chip live"><b>Shared scripts</b><small>js/api.js · js/session.js · js/pages.js (which pages need which role) · js/theme.js (light and dark mode) · js/confirm.js (delete confirmation box)</small></div>
+      <div class="chip live"><b>Styles and brand</b><small>css/styles.css · css/reservations.css · favicon.svg and app icons · images/brand/ (logo, background art)</small></div>
       <div class="chip live"><b>Compare and architecture</b><small>compare.html · architecture.html</small></div>
       </div>
     </section>
@@ -136,11 +137,11 @@
     <article>
       <h3>Staff update an issue</h3>
       <ol>
-        <li>The staff page calls GET /api/issues and /api/issues/summary.</li>
+        <li>The staff page calls GET /api/issues. The browser sorts the issues newest first and counts them for the Open, In progress and Resolved tabs, using the date filter if one is set.</li>
         <li>Staff press Mark In progress or Mark Resolved.</li>
         <li>The page calls PUT /api/issues/:id.</li>
         <li>checkStatusChange allows only one step forward.</li>
-        <li>The list and totals refresh.</li>
+        <li>The issue moves to its new tab and the tab counts refresh. (GET /api/issues/summary still exists, but the page no longer uses it.)</li>
       </ol>
     </article>
   </div>
