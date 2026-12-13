@@ -5,13 +5,32 @@ import { HOME, PAGES, ROLE_LABELS, ROLE_NAMES, pageName } from './pages.js';
 // null when nobody is logged in.
 const user = await api('/api/auth/me').catch(() => null);
 
+function initials(fullName) {
+  const parts = String(fullName ?? '').trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts.at(-1)[0] : '')).toUpperCase() || '?';
+}
+
 function showAccount() {
   const account = document.createElement('div');
   account.className = 'account';
 
   if (user) {
-    const name = document.createElement('span');
-    name.textContent = `${user.fullName} (${user.role})`;
+    const who = document.createElement('div');
+    who.className = 'who';
+    const avatar = document.createElement('span');
+    avatar.className = 'avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = initials(user.fullName);
+    const text = document.createElement('span');
+    text.className = 'who-text';
+    const name = document.createElement('strong');
+    name.textContent = user.fullName;
+    const role = document.createElement('span');
+    role.textContent = user.role === 'staff' ? 'Lab staff' : 'Student';
+    text.append(name, role);
+    who.append(avatar, text);
+    who.title = `${user.fullName} (${user.role})`;
+
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'Log out';
@@ -25,52 +44,33 @@ function showAccount() {
         button.disabled = false;
       }
     });
-    account.append(name, button);
+    account.append(who, button);
   } else {
     const login = document.createElement('a');
     login.href = 'login.html';
     login.textContent = 'Log in';
     const register = document.createElement('a');
     register.href = 'register.html';
+    register.className = 'button primary';
     register.textContent = 'Register';
     account.append(login, register);
   }
-  document.querySelector('.brand').append(account);
+  (document.querySelector('.masthead .bar') ?? document.querySelector('.brand')).append(account);
 }
 
-// A small padlock drawn with SVG, so it looks the same on every device.
-function lockIcon() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 16 16');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.classList.add('lock');
-  const body = document.createElementNS(ns, 'rect');
-  Object.entries({ x: 3, y: 7, width: 10, height: 8, rx: 1.5 }).forEach(([k, v]) => body.setAttribute(k, v));
-  const shackle = document.createElementNS(ns, 'path');
-  shackle.setAttribute('d', 'M5 7V5a3 3 0 0 1 6 0v2');
-  svg.append(body, shackle);
-  return svg;
-}
-
-// Logged out: mark the pages that need an account.
+// Logged out: hide the menu. Every page in it needs an account, and the logo already goes home.
 // Logged in: hide the pages meant for the other role. (The server still checks every request.)
 function tidyNav() {
-  for (const link of document.querySelectorAll('nav a')) {
-    const page = PAGES[pageName(link.getAttribute('href'))];
-    if (!page) continue;
-    if (!user) {
-      link.classList.add('locked');
-      link.title = 'Log in required';
-      const note = document.createElement('span');
-      note.className = 'visually-hidden';
-      note.textContent = ' (log in required)';
-      link.append(lockIcon(), note);
-    } else if (page.role !== user.role) {
-      link.hidden = true;
-    }
+  const nav = document.querySelector('nav');
+  if (!nav) return;
+  if (!user) {
+    nav.hidden = true;
+    return;
   }
-  document.querySelector('nav')?.classList.add('ready');
+  for (const link of nav.querySelectorAll('a')) {
+    const page = PAGES[pageName(link.getAttribute('href'))];
+    if (page && page.role !== user.role) link.hidden = true;
+  }
 }
 
 function link(href, text, className) {
@@ -125,5 +125,20 @@ export async function requirePage(role) {
   await new Promise(() => {}); // never finishes, so the rest of the page does not run
 }
 
+// Home page: show only the cards and buttons for the logged-in role.
+// Logged out: every card stays (each one leads to the login page), and the hero shows the student buttons.
+function tidyHome() {
+  for (const tile of document.querySelectorAll('.tiles a')) {
+    const page = PAGES[pageName(tile.getAttribute('href'))];
+    if (user && page && page.role !== user.role) tile.hidden = true;
+  }
+  const role = user?.role ?? 'student';
+  for (const element of document.querySelectorAll('[data-for-role]')) {
+    element.hidden = element.dataset.forRole !== role;
+  }
+}
+
 showAccount();
 tidyNav();
+tidyHome();
+document.documentElement.classList.add('session-ready');

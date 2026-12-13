@@ -47,9 +47,10 @@ function startEditing(reservation) {
   formTitle.textContent = 'Edit reservation';
   submitButton.textContent = 'Save changes';
   cancelButton.hidden = false;
+  form.classList.add('editing');
   message.textContent = '';
   checkDate();
-  form.scrollIntoView();
+  form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   computerId.focus();
 }
 
@@ -59,6 +60,7 @@ function stopEditing() {
   formTitle.textContent = 'Reserve a computer';
   submitButton.textContent = 'Reserve';
   cancelButton.hidden = true;
+  form.classList.remove('editing');
   checkDate();
 }
 

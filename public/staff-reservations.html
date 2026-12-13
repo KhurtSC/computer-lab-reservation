@@ -3,38 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>All reservations</title>
+  <meta name="theme-color" content="#f6f7fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a1222" media="(prefers-color-scheme: dark)">
+  <title>All reservations &middot; Computer Laboratory</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/reservations.css">
 </head>
 <body>
   <header class="masthead">
-    <div class="wrap brand">
-      <span class="crest" aria-hidden="true">CL</span>
-      <p><strong>Computer Laboratory</strong><span>Report and Respond</span></p>
+    <div class="wrap bar">
+      <a class="brand" href="index.html" aria-label="Computer Laboratory, home">
+        <span class="crest" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2.5"/><path d="M9 20.5h6M12 16.5v4"/><path class="tick" d="M8.75 10.75l2.25 2.25 4.5-4.5"/></svg></span>
+        <span class="brand-text"><strong>Computer Laboratory</strong><span>Report and Respond</span></span>
+      </a>
+      <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="reservations.html">My reservations</a>
+      <a href="staff-reservations.html" aria-current="page">All reservations</a>
+      <a href="student.html">Report an issue</a>
+      <a href="staff.html">Lab issues</a>
+      </nav>
     </div>
-    <nav aria-label="Main">
-      <div class="wrap">
-        <a href="index.html">Home</a>
-        <a href="reservations.html">My reservations</a>
-        <a href="staff-reservations.html" aria-current="page">All reservations</a>
-        <a href="student.html">Report an issue</a>
-        <a href="staff.html">Lab issues</a>
-      </div>
-    </nav>
   </header>
 
   <main class="wrap" data-gated>
     <div class="page-title">
+      <p class="eyebrow">Lab staff</p>
       <h1>All reservations</h1>
-      <p>Every student's reservations, newest first.</p>
+      <p>Every student&rsquo;s reservations, newest first.</p>
+    </div>
+
+    <div class="toolbar">
+      <p id="summary" class="toolbar-note" aria-live="polite"></p>
+      <div class="filter">
+        <label class="filter-select">
+          <span class="visually-hidden">Reservation date</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+          <select id="range">
+            <option value="all">All dates</option>
+            <option value="today">Today</option>
+            <option value="week">Next 7 days</option>
+            <option value="custom">Custom range</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div id="custom-range" class="custom-range" hidden>
+      <label>From <input id="from" type="date"></label>
+      <label>To <input id="to" type="date"></label>
+      <button id="clear-range" type="button">Clear</button>
     </div>
 
     <p id="state" role="status"></p>
     <ul id="reservations"></ul>
   </main>
 
-  <footer>Computer Laboratory &middot; Usage Portal</footer>
+  <footer>
+    <div class="wrap"><span>Computer Laboratory &middot; Usage Portal</span><span>Open 7:00 AM &ndash; 7:00 PM</span></div>
+  </footer>
   <script type="module" src="js/staffReservations.js"></script>
 </body>
 </html>

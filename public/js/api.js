@@ -11,13 +11,48 @@ export async function api(path, { method = 'GET', body } = {}) {
   return data;
 }
 
+// '2026-12-13T05:42:10.123Z' -> 'Dec 13, 2026, 1:42 PM' in Philippine time (no seconds, 12-hour clock).
+export function formatDateTime(iso) {
+  return new Date(iso).toLocaleString('en-US', {
+    timeZone: 'Asia/Manila',
+    month: 'short', day: 'numeric', year: 'numeric',
+    hour: 'numeric', minute: '2-digit', hour12: true,
+  });
+}
+
+// One issue as a list item: computer, category and status, then the description.
+// Buttons go in the item's .actions box (staff.js adds them).
 export function describe(issue) {
   const item = document.createElement('li');
-  item.dataset.status = issue.status; // styles.css uses this for the colored dot
+  item.dataset.status = issue.status; // styles.css uses this for the status colors
+
+  const main = document.createElement('div');
   const title = document.createElement('strong');
+  title.textContent = issue.computerName;
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  const category = document.createElement('span');
+  category.className = 'chip';
+  category.textContent = issue.category;
+  meta.append(category);
+  if (issue.createdAt) {
+    const reported = document.createElement('time');
+    reported.className = 'reported';
+    reported.dateTime = issue.createdAt;
+    reported.textContent = `Reported ${formatDateTime(issue.createdAt)}`;
+    meta.append(reported);
+  }
   const text = document.createElement('p');
-  title.textContent = `${issue.computerName} · ${issue.category} · ${issue.status}`;
   text.textContent = issue.description;
-  item.append(title, text);
+  main.append(title, meta, text);
+
+  const status = document.createElement('span');
+  status.className = 'status';
+  status.textContent = issue.status;
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+
+  item.append(main, status, actions);
   return item;
 }

@@ -2,3 +2,9 @@ node_modules/
 .env
 logs/
 data/
+
+# Copies of the files from before the UI redesign (Dec 2026), kept locally only
+ui-backup-2026-12-13/
+
+# Files saved by the Claude desktop app, not part of the project
+Claude outputs/
