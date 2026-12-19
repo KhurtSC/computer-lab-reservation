@@ -1,0 +1,46 @@
+/* Only for the Lab issues page: the part filter, the download buttons and the printed report. */
+
+/* The date and part filters side by side. */
+.filter { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+#part-filter { min-width: 13rem; }
+
+.report-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin: -0.25rem 0 1rem; }
+#shown-count { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.report-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.report-actions button { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.35rem; font-size: 0.85rem; }
+.report-actions svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.report-actions button:disabled { cursor: not-allowed; }
+
+/* The printed report is never shown on screen. */
+.print-report { display: none; }
+
+@media (max-width: 720px) {
+  .filter { flex-direction: column; }
+  .report-actions { width: 100%; }
+  .report-actions button { flex: 1; justify-content: center; min-height: 2.6rem; }
+}
+
+/* Printing, or "Save as PDF" in the print window: only the report, in black on white,
+   whatever theme the page is in. */
+@media print {
+  @page { size: A4 landscape; margin: 14mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  body::before, body::after { display: none !important; }
+  body > :not(.print-report) { display: none !important; }
+
+  .print-report { display: block; font: 10pt/1.4 "Inter", "Segoe UI", system-ui, sans-serif; color: #111; }
+  .print-report h1 { margin: 0 0 2pt; font-size: 18pt; letter-spacing: -0.01em; }
+  .print-report .generated { margin: 0 0 10pt; color: #555; }
+  .print-report dl { display: grid; grid-template-columns: max-content 1fr; gap: 2pt 10pt; margin: 0 0 8pt; }
+  .print-report dt { font-weight: 600; }
+  .print-report dt::after { content: ":"; }
+  .print-report dd { margin: 0; }
+  .print-report .by-part { margin: 0 0 10pt; }
+
+  .print-report table { width: 100%; border-collapse: collapse; }
+  .print-report th, .print-report td { padding: 4pt 6pt; text-align: left; vertical-align: top; border: 0.5pt solid #999; }
+  .print-report th { font-weight: 600; background: #eee; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-report thead { display: table-header-group; } /* repeat the header on every page */
+  .print-report tr { break-inside: avoid; }
+  .print-report td:nth-child(5) { width: 40%; }
+}

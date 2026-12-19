@@ -27,6 +27,9 @@ CREATE TABLE IF NOT EXISTS issues (
   student_id INTEGER NOT NULL REFERENCES users (id),
   computer_id INTEGER NOT NULL REFERENCES computers (id),
   category TEXT NOT NULL CHECK (category IN ('hardware', 'software', 'network', 'other')),
+  -- 'keyboard', 'monitor'... The list is in public/js/parts.js. Only hardware issues have one.
+  -- Databases made before this column existed get it from upgrade() in database.js.
+  part TEXT CHECK (part IS NULL OR category = 'hardware'),
   description TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open', 'In progress', 'Resolved')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))

@@ -52,6 +52,12 @@
             <option value="other">Other</option>
           </select>
         </label>
+        <!-- Shown only for Hardware. js/student.js adds the parts from js/parts.js. -->
+        <label class="part-field" hidden>Part
+          <select name="part" required disabled>
+            <option value="">Choose one</option>
+          </select>
+        </label>
       </div>
       <label>What is wrong? <textarea name="description" minlength="5" maxlength="500" placeholder="For example: the monitor stays black after the computer turns on." required></textarea></label>
       <div class="form-foot">

@@ -104,3 +104,31 @@ test('data in a file is still there after opening it again', async () => {
   db.close();
   await rm(folder, { recursive: true });
 });
+
+describe('upgrade: the part column', () => {
+  test('an older database gets the column, keeps its issues, and running it again is safe', async () => {
+    const { DatabaseSync } = await import('node:sqlite');
+    const { upgrade } = await import('../src/db/database.js');
+    const old = new DatabaseSync(':memory:');
+    old.exec(`CREATE TABLE issues (
+      id INTEGER PRIMARY KEY, student_id INTEGER, computer_id INTEGER,
+      category TEXT, description TEXT, status TEXT, created_at TEXT)`);
+    old.exec("INSERT INTO issues VALUES (1, 1, 1, 'hardware', 'Old report', 'Open', '2026-01-01')");
+
+    upgrade(old);
+    upgrade(old); // a second run changes nothing
+    assert.deepEqual(old.prepare('SELECT id, part FROM issues').all().map((r) => ({ ...r })), [{ id: 1, part: null }]);
+  });
+
+  test('SQLite also refuses a part on an issue that is not about hardware', () => {
+    assert.throws(() => db.prepare(
+      "INSERT INTO issues (student_id, computer_id, category, part, description) VALUES (1, 1, 'software', 'mouse', 'Mixed up')"
+    ).run(), /CHECK/);
+  });
+
+  test('the sample hardware issues name a part', async () => {
+    const hardware = (await listIssues()).filter((issue) => issue.category === 'hardware');
+    assert.ok(hardware.length > 0);
+    assert.ok(hardware.every((issue) => issue.part), 'every hardware sample has a part');
+  });
+});

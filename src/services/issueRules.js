@@ -1,3 +1,4 @@
+import { PARTS } from '../../public/js/parts.js';
 import { ValidationError } from '../utils/errors.js';
 
 export const CATEGORIES = ['hardware', 'software', 'network', 'other'];
@@ -16,12 +17,18 @@ export function validateIssue(input = {}) {
   if (!CATEGORIES.includes(input.category)) {
     throw new ValidationError('Choose a category');
   }
+  // A hardware problem must name the part; any other category has none,
+  // so a part sent with it is ignored.
+  const part = input.category === 'hardware' ? input.part : null;
+  if (input.category === 'hardware' && !PARTS.includes(part)) {
+    throw new ValidationError('Choose the hardware part');
+  }
   if (description.length < MIN_LENGTH || description.length > MAX_LENGTH) {
     throw new ValidationError(
       `Description must be ${MIN_LENGTH} to ${MAX_LENGTH} characters`
     );
   }
-  return { computerId, category: input.category, description };
+  return { computerId, category: input.category, part, description };
 }
 
 // A status may only move one step forward.

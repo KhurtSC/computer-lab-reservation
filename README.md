@@ -24,7 +24,7 @@ Live site: https://computer-lab-reservation.onrender.com (it sleeps when nobody 
 Anyone can register as a student. Staff accounts only come from the sample data. Passwords are hashed with scrypt. A login lasts 7 days, or until the user logs out.
 
 ### Reservations
-Students choose a computer, a date and a time. They can view, edit and delete their own reservations. Lab staff see every reservation, newest first, and can delete any of them.
+Students choose a computer, then pick the date and time on a week calendar, like Google Calendar: click a time for one hour, or drag to pick up to 2 hours. The calendar greys out past times, blocks public holidays, and shows the student's own reservations and when the chosen computer is already booked, with a warning before a clash. It only fills in the normal Date, Start time and End time boxes, so the server checks everything as before. When JavaScript is off, those typed boxes are shown instead. On a phone the calendar shows 3 days at a time. They can view, edit and delete their own reservations. Lab staff see every reservation, newest first, and can delete any of them.
 
 The server checks every rule:
 - The date is today or later in Philippine time, and not a public holiday.
@@ -39,7 +39,9 @@ If the holiday service is down, the reservation is still accepted and marked "Ho
 | All reservations (staff) | ![All reservations on desktop](docs/images/staff-reservations-desktop.png) | ![All reservations on a phone](docs/images/staff-reservations-phone.png) |
 
 ### Issue reports
-Students choose a computer, describe the problem and see their own reports. Lab staff see all reports, move them from Open to In progress to Resolved, delete them and view the totals.
+Students choose a computer and a category, describe the problem and see their own reports. For a hardware problem they also choose the part, from a grouped list: input devices (keyboard, mouse, webcam, microphone, headset, scanner, ID/card reader, drawing tablet), output devices (monitor, speakers, headphones, printer, projector), the system unit (no power, noise or overheating, power supply, storage, memory, fans), ports and cables (USB ports, audio jack, display cable, power cable, AVR/UPS) and other hardware. The list is in public/js/parts.js, which the page and the server both read.
+
+Lab staff see all reports, move them from Open to In progress to Resolved, delete them and view the totals. They can filter by status, by when it was reported and by part. **Download CSV** saves the issues on screen as a spreadsheet file, and **Save as PDF** opens the print window with a clean report of the same issues (the filters, totals per part and a table); choose "Save as PDF" there. Both are made in the browser, so they need no extra npm package.
 
 | Page | Desktop | Phone |
 |---|---|---|
@@ -114,6 +116,7 @@ Requests and responses are JSON. Sample responses are shortened.
 | GET /api/auth/me | Who is logged in | none | `{"id":1001,"username":"juan01","fullName":"Juan Cruz","role":"student"}` | Student, staff |
 | GET /api/computers | List computers | none | `[{"id":1,"name":"Lab 1 - PC 01"}]` | Student, staff |
 | GET /api/reservations | List reservations | none | `[{"id":1,"computerId":3,"date":"2027-01-18"}]` | Student (own), staff (all) |
+| GET /api/reservations/busy?from=2027-01-11&to=2027-01-17 | Booked times for the week calendar, every computer, no student names (at most 62 days) | none | `[{"id":1,"computerId":3,"computerName":"Lab 1 - PC 03","date":"2027-01-11","startTime":"09:00","endTime":"10:00","mine":false}]` | Student, staff |
 | GET /api/reservations/:id | One reservation | none | `{"id":1,"computerId":3,"date":"2027-01-18"}` | Owner, staff |
 | POST /api/reservations | Reserve | `{"computerId":3,"date":"2027-01-18","startTime":"09:00","endTime":"10:00"}` | 201 `{"id":1,"holidayCheckUnavailable":false}` | Student |
 | PUT /api/reservations/:id | Edit | Same as POST | `{"id":1,"startTime":"13:00","endTime":"15:00"}` | Owner |
@@ -121,7 +124,7 @@ Requests and responses are JSON. Sample responses are shortened.
 | GET /api/holidays?year=2026 | Philippine holidays | none | `[{"date":"2026-12-25","name":"Christmas Day"}]` | Student, staff |
 | GET /api/issues | List issues | none | `[{"id":1,"status":"Open"}]` | Student (own), staff |
 | GET /api/issues/:id | One issue | none | `{"id":1,"status":"Open"}` | Owner, staff |
-| POST /api/issues | Report | `{"computerId":3,"category":"hardware","description":"No power"}` | 201 `{"id":1,"status":"Open"}` | Student |
+| POST /api/issues | Report | `{"computerId":3,"category":"hardware","part":"keyboard","description":"Keys do not work"}` (part only for hardware) | 201 `{"id":1,"part":"keyboard","status":"Open"}` | Student |
 | PUT /api/issues/:id | Change status | `{"status":"In progress"}` | `{"id":1,"status":"In progress"}` | Staff |
 | DELETE /api/issues/:id | Delete | none | 204 | Staff |
 | GET /api/issues/summary | Totals | none | `{"Open":1,"In progress":0,"Resolved":0}` | Staff |
@@ -216,6 +219,7 @@ erDiagram
         integer student_id FK
         integer computer_id FK
         text category
+        text part "hardware only, e.g. keyboard"
         text description
         text status
         text created_at
@@ -240,22 +244,24 @@ erDiagram
 | Staff | `staff01` to `staff20` | `LabSample2026` |
 
 ## Testing
-Run `npm test`. The 137 tests need no internet, and use a temporary database in memory. The holiday API is replaced by a fake one.
+Run `npm test`. The 177 tests need no internet, and use a temporary database in memory. The holiday API is replaced by a fake one.
 
 | File | What it checks |
 |---|---|
 | test/app.test.js | The home, compare and architecture pages load, and an unknown address returns 404 |
 | test/authApi.test.js | Register, login, logout, expired sessions and the computer list |
 | test/authRules.test.js | Registration rules: accepted, rejected and boundary cases |
-| test/database.test.js | Reservations saved in SQLite: overlaps, unknown computers and the sample data |
+| test/calendarMath.test.js | The week calendar's sums: click and drag picks, opening hours, the 2-hour limit, weeks, Philippine time and clash warnings |
+| test/database.test.js | Reservations saved in SQLite: overlaps, unknown computers and the sample data. An older database gets the new part column without losing issues |
 | test/holidayApi.test.js | Holidays endpoint: 200, 400, 401, 503 |
 | test/holidayService.test.js | Holiday API with a fake fetch: success, cache, timeout, errors |
-| test/issueApi.test.js | Issue endpoints: 200, 201, 204, 400, 401, 403, 404 |
-| test/issueRules.test.js | Issue rules: accepted, rejected and boundary cases |
+| test/issueApi.test.js | Issue endpoints: 200, 201, 204, 400, 401, 403, 404, and the part of a hardware issue |
+| test/issueReport.test.js | The part list, the CSV file (quotes, Philippine time, and cells that could run as a spreadsheet formula), the file name and the totals per part |
+| test/issueRules.test.js | Issue rules, including the hardware part: accepted, rejected and boundary cases |
 | test/pageGuard.test.js | Protected pages: logged-out visitors are sent to login, logged-in users and public pages are not |
 | test/pages.test.js | Page names from ?next= and where each role goes after logging in: accepted, rejected and boundary cases |
 | test/logger.test.js | The log file: one line per message, and a file that cannot be written does not stop the app |
-| test/reservationApi.test.js | Reservation endpoints: 200, 201, 204, 400, 401, 403, 404, 409, and two requests at the same moment |
+| test/reservationApi.test.js | Reservation endpoints: 200, 201, 204, 400, 401, 403, 404, 409, two requests at the same moment, and the booked-times list for the calendar |
 | test/reservationRules.test.js | Every reservation rule: accepted, rejected and boundary cases |
 | test/time.test.js | Philippine time, valid dates and times, overlaps |
 

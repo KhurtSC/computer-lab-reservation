@@ -1,8 +1,9 @@
 import { api } from './api.js';
 import {
-  addButton, addDeleteButton, formatDate, loadReservations, toItem,
+  addButton, addDeleteButton, loadReservations, toItem,
 } from './reservationList.js';
 import { requirePage } from './session.js';
+import { createWeekCalendar } from './weekCalendar.js';
 
 await requirePage('student');
 
@@ -13,16 +14,20 @@ const formTitle = document.querySelector('#form-title');
 const submitButton = document.querySelector('#submit');
 const cancelButton = document.querySelector('#cancel');
 const message = document.querySelector('#message');
-const dateNote = document.querySelector('#date-note');
-const closedDays = document.querySelector('#closed-days');
 const { computerId, date, startTime, endTime } = form.elements;
 
 let editingId = null; // null means the form creates a new reservation
 
+// Picking the date and time on a week calendar. It fills in the Date, Start time and End time boxes.
+const calendar = createWeekCalendar(document.querySelector('#picker'), form);
+
 // ---- My reservations ----
 
 function load() {
-  return loadReservations(studentItem, 'You have no reservations yet.');
+  return Promise.all([
+    loadReservations(studentItem, 'You have no reservations yet.'),
+    calendar.refresh(), // the calendar shows the same reservations
+  ]);
 }
 
 function studentItem(reservation) {
@@ -49,7 +54,7 @@ function startEditing(reservation) {
   cancelButton.hidden = false;
   form.classList.add('editing');
   message.textContent = '';
-  checkDate();
+  calendar.setEditing(reservation.id); // also jumps to its week
   form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   computerId.focus();
 }
@@ -61,12 +66,23 @@ function stopEditing() {
   submitButton.textContent = 'Reserve';
   cancelButton.hidden = true;
   form.classList.remove('editing');
-  checkDate();
+  calendar.setEditing(null);
 }
 
 async function save(event) {
   event.preventDefault(); // stop the browser from reloading the page
   const isEdit = editingId !== null;
+  // The calendar hides the typed boxes, so the browser's own "required" check is off.
+  // Only the missing values are checked here; the server checks everything else.
+  if (!computerId.value) {
+    message.textContent = 'Choose a computer.';
+    computerId.focus();
+    return;
+  }
+  if (!date.value || !startTime.value || !endTime.value) {
+    message.textContent = 'Pick a date and time on the calendar.';
+    return;
+  }
   submitButton.disabled = true;
   message.textContent = 'Saving…';
   try {
@@ -83,45 +99,6 @@ async function save(event) {
     message.textContent = error.message; // the server's message, such as a 409
   } finally {
     submitButton.disabled = false;
-  }
-}
-
-// ---- Holidays ----
-
-const getHolidays = (year) => api(`/api/holidays?year=${year}`);
-
-// Blocks the form when the chosen date is a holiday.
-async function checkDate() {
-  const chosen = date.value;
-  date.setCustomValidity('');
-  dateNote.textContent = '';
-  if (!chosen || chosen < date.min) return;
-
-  try {
-    const holidays = await getHolidays(chosen.slice(0, 4));
-    if (date.value !== chosen) return; // the date changed while we were waiting
-    const holiday = holidays.find((item) => item.date === chosen);
-    if (holiday) {
-      dateNote.textContent = `The lab is closed on this day (${holiday.name}).`;
-      date.setCustomValidity(dateNote.textContent);
-    }
-  } catch {
-    if (date.value === chosen) {
-      dateNote.textContent = 'Holiday check unavailable. You can still reserve.';
-    }
-  }
-}
-
-async function showClosedDays() {
-  try {
-    const holidays = await getHolidays(date.min.slice(0, 4));
-    const next = holidays
-      .filter((item) => item.date >= date.min)
-      .slice(0, 3)
-      .map((item) => `${formatDate(item.date)} (${item.name})`);
-    closedDays.textContent = next.length ? `Next holidays: ${next.join('; ')}` : '';
-  } catch {
-    closedDays.textContent = 'Holiday check unavailable.';
   }
 }
 
@@ -144,7 +121,6 @@ async function fillComputers() {
 
 // Today in the Philippines, as '2026-12-11'
 date.min = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Manila' });
-date.addEventListener('change', checkDate);
 form.addEventListener('submit', save);
 cancelButton.addEventListener('click', () => {
   stopEditing();
@@ -152,5 +128,4 @@ cancelButton.addEventListener('click', () => {
 });
 
 fillComputers();
-showClosedDays();
 load();

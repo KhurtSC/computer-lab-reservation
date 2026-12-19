@@ -1,5 +1,7 @@
-import { api, describe } from './api.js';
+import { addPartOptions, api, describe, formatDateTime } from './api.js';
 import { confirmDialog, makeTrashButton } from './confirm.js';
+import { buildCsv, categoryLabel, countByPart, manilaTimestamp, reportFileName } from './issueReport.js';
+import { partLabel } from './parts.js';
 import { requirePage } from './session.js';
 
 await requirePage('staff');
@@ -134,17 +136,36 @@ document.querySelector('#clear-range').addEventListener('click', () => {
   render();
 });
 
+// ---- Part filter ----
+
+const partFilter = document.querySelector('#part-filter');
+addPartOptions(partFilter);
+partFilter.addEventListener('change', () => render());
+
+function inPart(issue) {
+  if (partFilter.value === 'all') return true;
+  if (partFilter.value === 'none') return !issue.part;
+  return issue.part === partFilter.value;
+}
+
 // ---- Showing the list ----
 
+let shown = []; // what is on screen now; the CSV and the printed report use the same list
+const shownCount = document.querySelector('#shown-count');
+
 function render() {
-  const inRange = issues.filter(inPeriod);
+  const matching = issues.filter((issue) => inPeriod(issue) && inPart(issue));
   for (const tab of tabs) {
-    tab.querySelector('.count').textContent = inRange.filter((i) => i.status === tab.dataset.status).length;
+    tab.querySelector('.count').textContent = matching.filter((i) => i.status === tab.dataset.status).length;
   }
-  const shown = inRange.filter((issue) => issue.status === current);
+  shown = matching.filter((issue) => issue.status === current);
   list.replaceChildren(...shown.map(toItem));
-  const filtered = range.value !== 'all';
-  state.textContent = shown.length ? '' : `${EMPTY[current]}${filtered ? ' in this time range' : ''}.`;
+  const byTime = range.value !== 'all';
+  const byPart = partFilter.value !== 'all';
+  const where = byTime && byPart ? ' for these filters' : byTime ? ' in this time range' : byPart ? ' for this part' : '';
+  state.textContent = shown.length ? '' : `${EMPTY[current]}${where}.`;
+  shownCount.textContent = `${shown.length} ${current.toLowerCase()} issue${shown.length === 1 ? '' : 's'}`;
+  for (const button of [downloadCsv, savePdf]) button.disabled = !shown.length;
 }
 
 for (const tab of tabs) {
@@ -170,6 +191,89 @@ async function loadIssues() {
     state.textContent = error.message;
   }
 }
+
+// ---- Download: CSV, and a printed report for "Save as PDF" ----
+// Both use exactly the issues on screen: the open tab, the time range and the part.
+
+const downloadCsv = document.querySelector('#download-csv');
+const savePdf = document.querySelector('#save-pdf');
+const printReport = document.querySelector('#print-report');
+
+downloadCsv.addEventListener('click', () => {
+  const file = new Blob([buildCsv(shown)], { type: 'text/csv;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = reportFileName();
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+
+// The filters in words, for the top of the printed report.
+function filterText() {
+  let time = range.selectedOptions[0].textContent;
+  if (range.value === 'custom') {
+    const when = (value) => (value ? formatDateTime(`${value}:00+08:00`) : 'any time');
+    time = `${when(from.value)} to ${when(to.value)}`;
+  }
+  return [
+    ['Status', current],
+    ['Reported', time],
+    ['Part', partFilter.selectedOptions[0].textContent],
+  ];
+}
+
+function cell(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text; // plain text, so a description cannot add HTML
+  return element;
+}
+
+// Fills the hidden report. Runs for the button and for Ctrl+P, so a print is never empty.
+function fillPrintReport() {
+  const heading = cell('h1', 'Lab issues report');
+  const generated = cell('p', `Computer Laboratory · Made ${formatDateTime(new Date().toISOString())} (Philippine time)`);
+  generated.className = 'generated';
+
+  const filters = document.createElement('dl');
+  for (const [term, value] of [...filterText(), ['Issues', String(shown.length)]]) {
+    filters.append(cell('dt', term), cell('dd', value));
+  }
+
+  const parts = countByPart(shown);
+  const byPart = cell('p', parts.length
+    ? `By part: ${parts.map(([label, count]) => `${label} ${count}`).join(' · ')}`
+    : 'By part: none of these issues names a hardware part.');
+  byPart.className = 'by-part';
+
+  const table = document.createElement('table');
+  const head = document.createElement('tr');
+  head.append(...['ID', 'Computer', 'Category', 'Part', 'Description', 'Status', 'Reported'].map((text) => cell('th', text)));
+  table.createTHead().append(head);
+  const body = table.createTBody();
+  for (const issue of shown) {
+    const row = document.createElement('tr');
+    row.append(
+      cell('td', issue.id),
+      cell('td', issue.computerName),
+      cell('td', categoryLabel(issue.category)),
+      cell('td', partLabel(issue.part) || '—'),
+      cell('td', issue.description),
+      cell('td', issue.status),
+      cell('td', manilaTimestamp(issue.createdAt)),
+    );
+    body.append(row);
+  }
+  printReport.replaceChildren(heading, generated, filters, byPart, table);
+}
+
+// The browser suggests the page title as the PDF's file name.
+const pageTitle = document.title;
+window.addEventListener('beforeprint', () => {
+  fillPrintReport();
+  document.title = reportFileName(new Date(), 'pdf').replace(/\.pdf$/, '');
+});
+window.addEventListener('afterprint', () => { document.title = pageTitle; });
+savePdf.addEventListener('click', () => window.print());
 
 showTab(statusFromHash());
 loadIssues();

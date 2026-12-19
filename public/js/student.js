@@ -1,4 +1,4 @@
-import { api, describe } from './api.js';
+import { addPartOptions, api, describe } from './api.js';
 import { requirePage } from './session.js';
 
 await requirePage('student');
@@ -18,6 +18,19 @@ async function fillComputers() {
     message.textContent = 'Could not load the computers. Please reload the page.';
   }
 }
+
+// The Part box only shows for a hardware problem. While hidden it is also disabled,
+// so it is not required and not sent.
+const { category, part } = form.elements;
+const partField = form.querySelector('.part-field');
+addPartOptions(part);
+
+function showPart() {
+  const isHardware = category.value === 'hardware';
+  partField.hidden = !isHardware;
+  part.disabled = !isHardware;
+}
+category.addEventListener('change', showPart);
 
 function loadIssues() {
   state.textContent = 'Loading…';
@@ -42,6 +55,7 @@ form.addEventListener('submit', async (event) => {
     const body = Object.fromEntries(new FormData(form));
     await api('/api/issues', { method: 'POST', body });
     form.reset();
+    showPart();
     message.textContent = 'Report sent.';
     loadIssues();
   } catch (error) {

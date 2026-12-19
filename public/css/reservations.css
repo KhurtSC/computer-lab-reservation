@@ -1,22 +1,92 @@
 /* Only for the reservation pages. The shared look comes from styles.css. */
 
-.layout { display: grid; grid-template-columns: minmax(0, 22.5rem) minmax(0, 1fr); align-items: start; gap: 2rem; }
-.layout > section > .section-head:first-child { margin-top: 0; }
-#reserve { position: sticky; top: 6.25rem; scroll-margin-top: 6.75rem; }
-#reserve .fields { grid-template-columns: 1fr 1fr; }
-#reserve .fields > :first-child, #reserve .fields > :nth-child(2) { grid-column: 1 / -1; }
+/* The form with its week calendar on top, the student's reservations under it. */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+#reserve { scroll-margin-top: 6.75rem; }
 #reserve.editing { border-color: color-mix(in srgb, var(--gold) 70%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 18%, transparent), var(--shadow); }
+
+.form-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 1.5rem; }
+.form-head h2 { margin: 0 0 1.25rem; }
+.form-head .computer { flex: 0 1 20rem; min-width: min(100%, 14rem); }
+#reserve .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .hours { display: flex; align-items: center; gap: 0.5rem; margin: -0.5rem 0 1.25rem; font-size: 0.8125rem; color: var(--muted); }
 .hours svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 
-.hint { margin: -0.4rem 0 1rem; font-size: 0.8125rem; color: var(--muted); }
-.hint:empty { display: none; }
-#date-note { margin-top: -0.6rem; font-weight: 550; color: var(--red); }
-#closed-days { padding: 0.65rem 0.8rem; margin: 0 0 1.1rem; line-height: 1.45; background: var(--surface-2); border-radius: 0; }
+/* With the calendar on, the typed boxes are hidden. Without JavaScript they are all there is. */
+.has-calendar .typed { display: none; }
 
-.form-actions { display: flex; gap: 0.5rem; }
-#submit { flex: 1; min-height: 2.7rem; color: var(--on-primary); background: var(--primary); border-color: var(--primary); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.12); }
+/* ---- Week calendar ---- */
+.picker { --slot: 1.4rem; margin-bottom: 1.1rem; }
+.picker[hidden] { display: none; }
+
+.cal-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.4rem; margin-bottom: 0.75rem; }
+.cal-toolbar button { min-height: 2.25rem; }
+.cal-nav { display: grid; place-items: center; width: 2.25rem; padding: 0; }
+.cal-nav svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cal-toolbar button:disabled { cursor: not-allowed; opacity: 0.4; }
+.cal-range { margin: 0 0 0 0.5rem; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin: 0 0 0 auto; padding: 0; list-style: none; font-size: 0.75rem; color: var(--muted); }
+.cal-legend li { display: flex; align-items: center; gap: 0.35rem; }
+.cal-legend .swatch { width: 0.7rem; height: 0.7rem; border: 1px solid transparent; }
+.cal-legend .pick .swatch { background: var(--primary); }
+.cal-legend .mine .swatch { background: var(--accent-soft); border-color: var(--accent); }
+.cal-legend .busy .swatch { background: repeating-linear-gradient(135deg, var(--surface-2) 0 3px, var(--line-strong) 3px 4px); border-color: var(--line-strong); }
+.cal-legend .closed .swatch { background: var(--red-soft); border-color: color-mix(in srgb, var(--red) 35%, transparent); }
+
+.cal-grid {
+  display: grid; grid-template-columns: 3.25rem repeat(var(--days), minmax(0, 1fr));
+  background: var(--surface); border: 1px solid var(--line); user-select: none; -webkit-user-select: none;
+}
+.cal-corner, .cal-head { background: var(--surface); border-bottom: 1px solid var(--line); }
+.cal-head { display: grid; justify-items: center; gap: 0.1rem; padding: 0.45rem 0.25rem 0.5rem; border-left: 1px solid var(--line); text-align: center; }
+.cal-weekday { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.cal-date { display: grid; place-items: center; min-width: 2rem; height: 2rem; font-size: 1.15rem; font-weight: 550; font-variant-numeric: tabular-nums; border-radius: 50%; }
+.cal-head.today .cal-weekday { color: var(--primary); }
+.cal-head.today .cal-date { color: var(--on-primary); background: var(--primary); }
+.cal-head.past { opacity: 0.55; }
+.cal-closed-tag { font-size: 0.625rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--red); }
+
+.cal-gutter { position: relative; height: calc(var(--slot) * 24); }
+.cal-gutter span { position: absolute; right: 0.45rem; transform: translateY(-0.55em); font-size: 0.6875rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cal-gutter span:first-child { transform: none; }
+
+.cal-day {
+  position: relative; height: calc(var(--slot) * var(--rows)); border-left: 1px solid var(--line); cursor: pointer; touch-action: pan-y;
+  /* Hour lines solid, half-hour lines faint, like Google Calendar. */
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--slot) * 2 - 1px), var(--line) calc(var(--slot) * 2 - 1px) calc(var(--slot) * 2)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--slot) - 1px), color-mix(in srgb, var(--line) 45%, transparent) calc(var(--slot) - 1px) var(--slot));
+}
+.cal-day:hover { background-color: color-mix(in srgb, var(--surface-2) 45%, transparent); }
+.cal-day.closed { cursor: not-allowed; }
+.cal-past { position: absolute; inset-inline: 0; background: color-mix(in srgb, var(--surface-2) 75%, transparent); cursor: not-allowed; }
+.cal-closed {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.75rem 0.35rem;
+  font-size: 0.75rem; text-align: center; color: var(--red);
+  background: repeating-linear-gradient(135deg, var(--red-soft) 0 8px, color-mix(in srgb, var(--red-soft) 55%, var(--surface)) 8px 16px);
+}
+.cal-closed span { color: var(--ink-2); overflow-wrap: anywhere; }
+.cal-now { position: absolute; inset-inline: 0; z-index: 1; height: 2px; background: var(--red); pointer-events: none; }
+.cal-now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; background: var(--red); border-radius: 50%; }
+
+.cal-events { position: absolute; inset: 0; pointer-events: none; }
+.cal-event {
+  position: absolute; left: 2px; right: 4px; display: flex; flex-direction: column; overflow: hidden;
+  padding: 0.15rem 0.4rem; font-size: 0.6875rem; line-height: 1.3; border-left: 3px solid;
+}
+.cal-event strong { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-event span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.cal-event.mine { color: var(--ink); background: var(--accent-soft); border-color: var(--accent); }
+.cal-event.busy { color: var(--ink-2); background: repeating-linear-gradient(135deg, var(--surface-2) 0 6px, color-mix(in srgb, var(--line-strong) 70%, var(--surface-2)) 6px 7px); border-color: var(--muted); }
+.cal-event.pick { z-index: 1; color: var(--on-primary); background: var(--primary); border-color: var(--gold); box-shadow: var(--shadow-lg); }
+
+.cal-warning { margin: 0.75rem 0 0; padding: 0.55rem 0.8rem; font-size: 0.8125rem; font-weight: 550; color: var(--red); background: var(--red-soft); }
+.cal-warning.soft { color: var(--amber); background: var(--amber-soft); }
+.cal-warning:empty { display: none; }
+
+.form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+#submit { flex: 0 1 14rem; min-height: 2.7rem; color: var(--on-primary); background: var(--primary); border-color: var(--primary); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.12); }
 #submit:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
 #cancel { min-height: 2.7rem; }
 #cancel[hidden] { display: none; }
@@ -48,13 +118,17 @@
 .details dd { margin: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 #reservations .unchecked { display: inline-block; margin-top: 0.4rem; padding: 0.05rem 0.5rem; font-size: 0.75rem; font-weight: 550; color: var(--amber); background: var(--amber-soft); border-radius: 0; }
 
-@media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; gap: 0.5rem; }
-  #reserve { position: static; }
-  .layout > section > .section-head:first-child { margin-top: 2rem; }
+@media (max-width: 720px) {
+  .cal-legend { margin-left: 0; width: 100%; }
+  .cal-range { margin-left: 0.25rem; font-size: 0.95rem; }
 }
 
 @media (max-width: 600px) {
+  .picker { --slot: 1.6rem; } /* bigger rows for fingers */
+  .form-head .computer { flex-basis: 100%; }
+  #reserve .fields { grid-template-columns: 1fr; }
+  .form-actions { justify-content: stretch; }
+  #submit { flex: 1; }
   #reservations li { grid-template-columns: auto minmax(0, 1fr); padding: 1rem; column-gap: 0.9rem; row-gap: 0.8rem; }
   #reservations .actions { grid-column: 1 / -1; }
   #submit, #cancel { min-height: 2.85rem; }

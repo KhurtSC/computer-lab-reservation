@@ -349,6 +349,8 @@ button:disabled { opacity: 0.55; cursor: progress; }
 #report .form-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 #report .form-foot #message { margin: 0; }
 #report button { margin-left: auto; }
+#report .part-field[hidden] { display: none; }
+.chip.part { text-transform: none; color: var(--accent-ink); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
 
 /* ==========================================================================
    Lists: issues

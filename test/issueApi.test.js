@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { app } from '../src/app.js';
 import { loginAs } from './helpers/login.js';
 
-const report = { computerId: 3, category: 'hardware', description: 'No power' };
+const report = { computerId: 3, category: 'hardware', part: 'system-unit', description: 'No power' };
 let server;
 let url;
 
@@ -33,6 +33,19 @@ test('a student creates an issue', async () => {
   const issue = await res.json();
   assert.equal(issue.status, 'Open');
   assert.equal(issue.computerName, 'Lab 1 - PC 03');
+});
+
+test('the part is saved with a hardware issue and left out of others', async () => {
+  const hardware = await (await call('', { method: 'POST', body: { ...report, part: 'mouse' } })).json();
+  assert.equal(hardware.part, 'mouse');
+  const software = await (await call('', { method: 'POST', body: { ...report, category: 'software', part: 'mouse' } })).json();
+  assert.equal(software.part, null);
+});
+
+test('a hardware issue without a part returns 400', async () => {
+  const res = await call('', { method: 'POST', body: { ...report, part: undefined } });
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: 'Choose the hardware part' });
 });
 
 test('bad input returns 400', async () => {

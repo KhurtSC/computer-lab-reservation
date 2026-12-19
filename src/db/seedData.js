@@ -36,33 +36,35 @@ export const sampleUsers = [
   ...makeUsers(STAFF_NAMES, 'staff', 21),
 ];
 
+// [category, description, status, part]. Only hardware issues have a part.
 const ISSUES = [
-  ['hardware', 'The computer does not turn on.', 'Open'],
-  ['hardware', 'The monitor has a green line on the left side.', 'In progress'],
+  ['hardware', 'The computer does not turn on.', 'Open', 'system-unit'],
+  ['hardware', 'The monitor has a green line on the left side.', 'In progress', 'monitor'],
   ['software', 'The word processor closes when I save a file.', 'Resolved'],
   ['network', 'No internet connection since this morning.', 'Open'],
-  ['hardware', 'The space bar is stuck.', 'Resolved'],
+  ['hardware', 'The space bar is stuck.', 'Resolved', 'keyboard'],
   ['software', 'The code editor is not installed.', 'In progress'],
   ['other', 'The chair at this desk is broken.', 'Open'],
   ['network', 'The network cable is loose and keeps disconnecting.', 'Open'],
-  ['hardware', 'The mouse does not move the pointer.', 'Resolved'],
+  ['hardware', 'The mouse does not move the pointer.', 'Resolved', 'mouse'],
   ['software', 'The computer asks for an update every few minutes.', 'Open'],
-  ['hardware', 'The fan is very loud and the case feels hot.', 'In progress'],
+  ['hardware', 'The fan is very loud and the case feels hot.', 'In progress', 'fans'],
   ['network', 'Web pages load very slowly on this computer.', 'Open'],
   ['software', 'The browser opens with many unwanted tabs.', 'Resolved'],
-  ['hardware', 'The front USB ports do not detect a flash drive.', 'Open'],
+  ['hardware', 'The front USB ports do not detect a flash drive.', 'Open', 'usb-ports'],
   ['other', 'The power outlet near this desk is loose.', 'In progress'],
   ['software', 'The date and time are wrong after every restart.', 'Open'],
-  ['hardware', 'The headphone jack has no sound.', 'Open'],
+  ['hardware', 'The headphone jack has no sound.', 'Open', 'audio-jack'],
   ['network', 'The shared class folder cannot be opened.', 'Resolved'],
   ['software', 'The spreadsheet program shows a license error.', 'Open'],
   ['other', 'The label with the computer number is missing.', 'Resolved'],
 ];
 
-export const sampleIssues = ISSUES.map(([category, description, status], index) => ({
+export const sampleIssues = ISSUES.map(([category, description, status, part = null], index) => ({
   studentId: index + 1,
   computerId: index * 2 + 1,
   category,
+  part,
   description,
   status,
 }));
@@ -108,11 +110,11 @@ export async function seed() {
     addComputers();
 
     const insertIssue = db.prepare(
-      `INSERT INTO issues (student_id, computer_id, category, description, status)
-       VALUES (?, ?, ?, ?, ?)`
+      `INSERT INTO issues (student_id, computer_id, category, part, description, status)
+       VALUES (?, ?, ?, ?, ?, ?)`
     );
-    for (const { studentId, computerId, category, description, status } of sampleIssues) {
-      insertIssue.run(studentId, computerId, category, description, status);
+    for (const { studentId, computerId, category, part, description, status } of sampleIssues) {
+      insertIssue.run(studentId, computerId, category, part, description, status);
     }
 
     await seedReservations();

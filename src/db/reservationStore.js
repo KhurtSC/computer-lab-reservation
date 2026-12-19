@@ -58,6 +58,15 @@ export async function listReservations(studentId = null) {
     .map(toReservation);
 }
 
+// Every reservation from one date to another, both included, in time order.
+export async function listBetween(from, to) {
+  return db
+    .prepare(`${SELECT} WHERE r.reservation_date BETWEEN ? AND ?
+              ORDER BY r.reservation_date, r.start_time`)
+    .all(from, to)
+    .map(toReservation);
+}
+
 export async function findReservation(id) {
   const row = db.prepare(`${SELECT} WHERE r.id = ?`).get(id);
   return row && toReservation(row);

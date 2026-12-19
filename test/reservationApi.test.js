@@ -180,3 +180,47 @@ describe('DELETE /api/reservations/:id', () => {
     assert.equal((await remove(second.id, staff)).status, 204);
   });
 });
+
+describe('GET /api/reservations/busy', () => {
+  const day = daysFromNow(20); // a day no other test uses
+  const busy = (query, options) => call(`/busy${query}`, options);
+
+  test('lists every computer\'s booked times in the range, without student names', async () => {
+    const own = await reserved({ computerId: 5, date: day, startTime: '13:00', endTime: '14:00' }, 60);
+    const other = await reserved({ computerId: 6, date: day, startTime: '09:00', endTime: '10:00' }, 61);
+
+    const res = await busy(`?from=${day}&to=${day}`, { userId: 60 });
+    assert.equal(res.status, 200);
+    const list = await res.json();
+    assert.deepEqual(list.map((r) => r.id), [other.id, own.id]); // in time order
+    assert.deepEqual(list[1], {
+      id: own.id, computerId: 5, computerName: own.computerName,
+      date: day, startTime: '13:00', endTime: '14:00', mine: true,
+    });
+    assert.equal(list[0].mine, false);
+    for (const item of list) {
+      assert.equal(item.studentId, undefined);
+      assert.equal(item.studentName, undefined);
+    }
+  });
+
+  test('leaves out days outside the range', async () => {
+    const res = await busy(`?from=${daysFromNow(21)}&to=${daysFromNow(27)}`, { userId: 60 });
+    assert.deepEqual(await res.json(), []);
+  });
+
+  test('a bad range returns 400', async () => {
+    for (const query of ['', `?from=${day}`, `?from=2027-02-30&to=2027-03-01`, `?from=${daysFromNow(21)}&to=${day}`]) {
+      assert.equal((await busy(query)).status, 400, query);
+    }
+  });
+
+  test('boundary: 62 days counting both ends is allowed, 63 is not', async () => {
+    assert.equal((await busy('?from=2027-01-01&to=2027-03-04')).status, 400);
+    assert.equal((await busy('?from=2027-01-01&to=2027-03-03')).status, 200);
+  });
+
+  test('logged out returns 401', async () => {
+    assert.equal((await fetch(`${url}/busy?from=${day}&to=${day}`)).status, 401);
+  });
+});
